@@ -1,4 +1,5 @@
 export { Hero } from './Hero';
+export { JourneySection } from './JourneySection';
 export { PastHackathonIntro } from './PastHackathonIntro';
 export { ExperienceSection } from './ExperienceSection';
 export { StatsSection } from './StatsSection';
