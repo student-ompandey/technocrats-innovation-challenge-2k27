@@ -23,3 +23,6 @@ export { TechnicalLabel } from './TechnicalLabel';
 export { TechNetwork } from './TechNetwork';
 export { TestimonialTrack } from './TestimonialTrack';
 export { Timeline } from './Timeline';
+export { WinnerIndex } from './WinnerIndex';
+export { WinnerSpotlight } from './WinnerSpotlight';
+export { WinnerVisual } from './WinnerVisual';

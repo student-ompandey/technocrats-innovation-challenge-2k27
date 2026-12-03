@@ -1,176 +1,153 @@
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Trophy } from 'lucide-react';
 import { WINNERS_DATA } from '../../data/archiveData';
-import { ParallaxImage, RevealSection, SectionHeading } from '../ui';
+import {
+  AnimatedText,
+  RevealSection,
+  TechnicalLabel,
+  WinnerIndex,
+  WinnerSpotlight,
+} from '../ui';
+
+const EASE_OUT = [0.22, 1, 0.36, 1];
 
 /**
- * WinnersSection (Section 04 — WINNERS)
- * Podium showcase for 01 WINNER, 02 RUNNER UP, and 03 SECOND RUNNER UP.
+ * WinnersSection (Section 04 — THE WINNERS)
+ * Editorial winner spotlight sequence:
+ * Intro -> Winner 01 (primary asymmetric spotlight) -> Winner 02 (visual left)
+ * -> Winner 03 (info left) -> Final Recognition transition into Gallery.
  */
 export function WinnersSection() {
-  const [selectedId, setSelectedId] = useState(WINNERS_DATA.entries[0].id);
   const shouldReduceMotion = useReducedMotion();
+  const lastIndexRef = useRef(0);
+  const [activeIndex, setActiveIndex] = useState(0);
 
-  const [first, second, third] = WINNERS_DATA.entries;
+  const entries = WINNERS_DATA.entries;
 
-  const renderPedestal = (entry, isPrimary, desktopOrderClass) => {
-    const isFocused = selectedId === entry.id;
-
-    return (
-      <motion.article
-        key={entry.id}
-        initial={
-          shouldReduceMotion
-            ? { opacity: 1, y: 0 }
-            : { opacity: 0, y: isPrimary ? 22 : 34 }
-        }
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        whileHover={shouldReduceMotion ? undefined : { y: -4 }}
-        transition={
-          shouldReduceMotion
-            ? { duration: 0 }
-            : {
-                duration: 0.65,
-                delay: isPrimary ? 0.05 : 0.14,
-                ease: [0.22, 1, 0.36, 1],
-              }
-        }
-        onClick={() => setSelectedId(entry.id)}
-        data-cursor="interactive"
-        className={[
-          'group relative flex cursor-pointer flex-col justify-between overflow-hidden border transition-all duration-500',
-          desktopOrderClass,
-          isPrimary ? 'p-5 sm:p-8' : 'p-5 sm:p-6',
-          isFocused
-            ? 'border-border-cyan bg-surface-elevated/95 shadow-[0_0_40px_rgba(34,211,238,0.12)]'
-            : 'border-border bg-surface/75 hover:border-border-strong',
-        ].join(' ')}
-      >
-        <div
-          aria-hidden="true"
-          className={[
-            'pointer-events-none absolute inset-0 transition-opacity duration-500',
-            isPrimary || isFocused ? 'opacity-100' : 'opacity-0 group-hover:opacity-60',
-          ].join(' ')}
-          style={{
-            background: isPrimary
-              ? 'radial-gradient(ellipse 80% 50% at 50% 0%, rgba(34,211,238,0.14) 0%, rgba(255,107,43,0.06) 45%, transparent 75%)'
-              : 'radial-gradient(ellipse 80% 50% at 50% 0%, rgba(139,92,246,0.12) 0%, transparent 70%)',
-          }}
-        />
-
-        {(isPrimary || isFocused) && !shouldReduceMotion && (
-          <motion.span
-            aria-hidden="true"
-            animate={{ x: ['-40%', '120%'] }}
-            transition={{
-              duration: 5.5,
-              repeat: Infinity,
-              repeatDelay: 2,
-              ease: 'easeInOut',
-            }}
-            className="pointer-events-none absolute top-0 left-0 h-[2px] w-1/2 bg-gradient-to-r from-transparent via-cyan to-transparent"
-          />
-        )}
-
-        <div className="relative z-10 space-y-5">
-          {/* Animated Ranking Indicator + Category */}
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <span
-                className={[
-                  'font-mono text-[10px] uppercase tracking-[0.2em]',
-                  isPrimary ? 'text-accent' : 'text-cyan',
-                ].join(' ')}
-              >
-                {entry.category}
-              </span>
-              <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted">
-                {entry.teamName}
-              </p>
-            </div>
-
-            <motion.div
-              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.85 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.5, delay: 0.15 }}
-              className="flex items-center gap-2"
-            >
-              {isPrimary && (
-                <Trophy className="h-4 w-4 text-accent" strokeWidth={1.6} />
-              )}
-              <span
-                className={[
-                  'font-display font-bold leading-none tracking-tight',
-                  isPrimary
-                    ? 'text-5xl text-cyan sm:text-6xl'
-                    : 'text-4xl text-white/25 group-hover:text-cyan/70',
-                ].join(' ')}
-              >
-                {entry.rank}
-              </span>
-            </motion.div>
-          </div>
-
-          <ParallaxImage
-            src={entry.image}
-            code={`PODIUM_${entry.rank} // ${entry.category}`}
-            caption={entry.achievement}
-            aspectClass={isPrimary ? 'aspect-[16/9]' : 'aspect-[16/10]'}
-            parallaxStrength={isPrimary ? 20 : 14}
-          />
-
-          <div>
-            <h3
-              className={[
-                'font-display font-bold uppercase leading-[1.06] tracking-tight text-ink',
-                isPrimary ? 'text-xl sm:text-3xl' : 'text-lg sm:text-xl',
-              ].join(' ')}
-            >
-              {entry.projectTitle}
-            </h3>
-            <p className="mt-2.5 text-xs leading-relaxed text-ink-muted sm:text-sm">
-              {entry.summary}
-            </p>
-          </div>
-        </div>
-      </motion.article>
-    );
-  };
+  const handleActiveChange = useCallback((idx) => {
+    if (idx !== lastIndexRef.current) {
+      lastIndexRef.current = idx;
+      setActiveIndex(idx);
+    }
+  }, []);
 
   return (
     <RevealSection
       id="winners"
-      className="relative overflow-hidden border-t border-border py-14 sm:py-20 lg:py-24"
+      className="relative overflow-x-clip border-t border-border py-16 sm:py-24 lg:py-28"
     >
-      {!shouldReduceMotion && (
-        <motion.div
-          aria-hidden="true"
-          animate={{ x: ['-20%', '20%', '-20%'] }}
-          transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
-          className="pointer-events-none absolute top-12 left-1/4 h-72 w-1/2 rounded-full blur-[130px]"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(34,211,238,0.08) 0%, transparent 70%)',
-          }}
-        />
-      )}
+      {/* Subtle architectural background grid */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-20"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(34,211,238,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(34,211,238,0.05) 1px, transparent 1px)',
+          backgroundSize: '64px 64px',
+        }}
+      />
 
       <div className="relative z-10 mx-auto max-w-[90rem] px-4 sm:px-8 lg:px-12">
-        <SectionHeading
-          kicker={WINNERS_DATA.kicker}
-          title={WINNERS_DATA.heading}
-          subtitle={WINNERS_DATA.subtitle}
-        />
+        {/* Section Intro */}
+        <div className="space-y-5">
+          <TechnicalLabel code={WINNERS_DATA.index} variant="cyan">
+            {WINNERS_DATA.kicker}
+          </TechnicalLabel>
 
-        <div className="mt-10 grid grid-cols-1 gap-5 lg:mt-12 lg:grid-cols-12 lg:items-end lg:gap-6">
-          {first && renderPedestal(first, true, 'lg:col-span-6 lg:order-2')}
-          {second && renderPedestal(second, false, 'lg:col-span-3 lg:order-1')}
-          {third && renderPedestal(third, false, 'lg:col-span-3 lg:order-3')}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-7">
+              <AnimatedText
+                as="h2"
+                lines={WINNERS_DATA.headingLines.map((text, idx) => ({
+                  text,
+                  className: idx === 1 ? 'text-cyan' : 'text-ink',
+                }))}
+                className="font-display text-[clamp(2.3rem,8vw,4.75rem)] font-bold uppercase leading-[0.94] tracking-[-0.035em]"
+              />
+            </div>
+
+            <div className="lg:col-span-5">
+              <p className="max-w-md text-sm leading-relaxed text-ink-muted sm:text-base">
+                {WINNERS_DATA.subtitle}
+              </p>
+            </div>
+          </div>
+
+          {/* Thin technical line drawing across */}
+          <div className="relative mt-2 h-px w-full overflow-hidden bg-border">
+            <motion.div
+              initial={shouldReduceMotion ? { scaleX: 1 } : { scaleX: 0 }}
+              whileInView={{ scaleX: 1 }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={
+                shouldReduceMotion
+                  ? { duration: 0 }
+                  : { duration: 0.9, ease: EASE_OUT }
+              }
+              style={{ transformOrigin: '0% 50%' }}
+              className="h-px w-full bg-gradient-to-r from-cyan via-violet/60 to-transparent"
+            />
+          </div>
         </div>
+
+        {/* Sticky Index + Sequential Spotlights */}
+        <div className="mt-10 grid grid-cols-1 gap-10 lg:mt-14 lg:grid-cols-12 lg:items-start lg:gap-10">
+          {/* Interactive Winner Index Rail */}
+          <div className="lg:col-span-2 lg:sticky lg:top-28">
+            <WinnerIndex
+              entries={entries}
+              activeIndex={activeIndex}
+              onSelect={handleActiveChange}
+            />
+          </div>
+
+          {/* Winner Sequence */}
+          <div className="space-y-14 sm:space-y-16 lg:col-span-10 lg:space-y-20">
+            {entries.map((entry, idx) => (
+              <WinnerSpotlight
+                key={entry.id}
+                entry={entry}
+                index={idx}
+                isPrimary={idx === 0}
+                onInViewActive={handleActiveChange}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Final Recognition Closing Transition */}
+        <motion.div
+          initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.35 }}
+          transition={
+            shouldReduceMotion
+              ? { duration: 0 }
+              : { duration: 0.7, ease: EASE_OUT }
+          }
+          className="mt-16 border-t border-border/80 pt-12 text-center sm:mt-20 sm:pt-14"
+        >
+          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-ink-subtle">
+            ARCHIVE_RECOGNITION // 2K26
+          </p>
+          <div className="mt-4 font-display text-3xl font-bold uppercase leading-[0.98] tracking-[-0.03em] sm:text-5xl">
+            {WINNERS_DATA.closingLines.map((line) => (
+              <span
+                key={line.text}
+                className={[
+                  'block',
+                  line.accent ? 'text-cyan' : 'text-ink',
+                ].join(' ')}
+              >
+                {line.text}
+              </span>
+            ))}
+          </div>
+          <div
+            aria-hidden="true"
+            className="mx-auto mt-8 h-10 w-px bg-gradient-to-b from-cyan/60 to-transparent"
+          />
+        </motion.div>
       </div>
     </RevealSection>
   );
