@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   motion,
   useMotionValue,
@@ -179,40 +179,64 @@ function NeutralBlueprint({ rank, reduced }) {
  * category-neutral technical blueprint placeholder.
  */
 export function WinnerVisual({ entry, isPrimary = false }) {
+  const cardRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
-  const [spot, setSpot] = useState({ x: 50, y: 50, active: false });
+  const [canHover, setCanHover] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const sync = () => setCanHover(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
-  const springX = useSpring(rawX, { stiffness: 110, damping: 24, mass: 0.4 });
-  const springY = useSpring(rawY, { stiffness: 110, damping: 24, mass: 0.4 });
+  const springX = useSpring(rawX, { stiffness: 120, damping: 24, mass: 0.4 });
+  const springY = useSpring(rawY, { stiffness: 120, damping: 24, mass: 0.4 });
 
-  // Subtle 2–5px layered pointer shift
+  // Subtle 2–5px layered pointer shift + gentle 3D tilt
   const bgX = useTransform(springX, (v) => v * 0.4);
   const bgY = useTransform(springY, (v) => v * 0.4);
   const fgX = useTransform(springX, (v) => v * 1);
   const fgY = useTransform(springY, (v) => v * 1);
+  const rotateY = useTransform(springX, (v) => v * -0.55);
+  const rotateX = useTransform(springY, (v) => v * 0.55);
+
+  const enableHover = canHover && !shouldReduceMotion;
 
   const handlePointerMove = (e) => {
-    if (shouldReduceMotion || e.pointerType === 'touch') return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const xPct = ((e.clientX - rect.left) / rect.width) * 100;
-    const yPct = ((e.clientY - rect.top) / rect.height) * 100;
-    rawX.set(((e.clientX - rect.left) / rect.width - 0.5) * -8);
-    rawY.set(((e.clientY - rect.top) / rect.height - 0.5) * -6);
-    setSpot({ x: xPct, y: yPct, active: true });
+    if (!enableHover || e.pointerType === 'touch') return;
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    el.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+    el.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+    rawX.set((px - 0.5) * -8);
+    rawY.set((py - 0.5) * -6);
   };
 
   const handlePointerLeave = () => {
     rawX.set(0);
     rawY.set(0);
-    setSpot((s) => ({ ...s, active: false }));
   };
 
   return (
     <motion.div
+      ref={cardRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
+      style={
+        enableHover
+          ? { transformPerspective: 950, rotateX, rotateY }
+          : undefined
+      }
+      whileHover={enableHover ? { y: -3 } : undefined}
+      whileTap={shouldReduceMotion ? undefined : { scale: 0.99 }}
       initial={
         shouldReduceMotion
           ? { opacity: 1 }
@@ -226,19 +250,11 @@ export function WinnerVisual({ entry, isPrimary = false }) {
           : { duration: 0.85, delay: 0.25, ease: EASE_OUT }
       }
       data-cursor="interactive"
-      className="group relative overflow-hidden border border-border-strong bg-surface/85 p-4 sm:p-6"
+      className="interactive-surface group relative overflow-hidden border border-border-strong bg-surface/85 p-4 sm:p-6"
     >
-      {/* Subtle cursor-following border highlight */}
-      {!shouldReduceMotion && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-          style={{
-            opacity: spot.active ? 1 : 0,
-            background: `radial-gradient(280px circle at ${spot.x}% ${spot.y}%, rgba(34,211,238,0.14), transparent 65%)`,
-          }}
-        />
-      )}
+      <span aria-hidden="true" className="interactive-surface-glow z-20" />
+      <span aria-hidden="true" className="interactive-surface-border z-20" />
+      <span aria-hidden="true" className="interactive-surface-shine z-20" />
 
       {/* Corner architectural marks */}
       <span

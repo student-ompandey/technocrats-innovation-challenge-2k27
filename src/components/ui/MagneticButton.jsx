@@ -49,25 +49,25 @@ export function MagneticButton({
   const variantClasses = {
     cyan: [
       'border border-border-cyan bg-cyan/10 text-ink',
-      'hover:border-cyan hover:bg-cyan/20 hover:shadow-[0_0_28px_rgba(34,211,238,0.22)]',
+      'md:hover:border-cyan md:hover:bg-cyan/20 md:hover:shadow-[0_10px_30px_-8px_rgba(34,211,238,0.34)]',
     ].join(' '),
     accent: [
       'border border-border-accent bg-accent/15 text-ink',
-      'hover:border-accent hover:bg-accent hover:text-bg hover:shadow-[0_0_28px_rgba(255,107,43,0.28)]',
+      'md:hover:border-accent md:hover:bg-accent md:hover:text-bg md:hover:shadow-[0_10px_30px_-8px_rgba(255,107,43,0.36)]',
     ].join(' '),
     comingSoon: [
       'border border-border-cyan bg-surface/90 text-ink',
-      'hover:border-cyan hover:bg-cyan/10 hover:shadow-[0_0_30px_rgba(34,211,238,0.2)]',
+      'md:hover:border-cyan md:hover:bg-cyan/10 md:hover:shadow-[0_10px_32px_-8px_rgba(34,211,238,0.28)]',
     ].join(' '),
     ghost: [
       'border border-border bg-transparent text-ink-muted',
-      'hover:border-border-strong hover:text-ink hover:bg-white/[0.03]',
+      'md:hover:border-border-strong md:hover:text-ink md:hover:bg-white/[0.04]',
     ].join(' '),
   };
 
   const sharedClasses = [
     'group relative inline-flex items-center justify-center overflow-hidden rounded-full',
-    'font-mono uppercase tracking-[0.16em] transition-colors duration-300 select-none',
+    'font-mono uppercase tracking-[0.16em] transition-[colors,box-shadow,border-color] duration-300 ease-out select-none',
     'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-bg',
     sizeClasses[size] || sizeClasses.md,
     variantClasses[variant] || variantClasses.cyan,
@@ -102,7 +102,8 @@ export function MagneticButton({
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       style={shouldReduceMotion ? undefined : { x: springX, y: springY }}
-      whileTap={disabled ? undefined : { scale: 0.98 }}
+      whileHover={shouldReduceMotion || disabled ? undefined : { y: -1.5 }}
+      whileTap={disabled || shouldReduceMotion ? undefined : { scale: 0.975 }}
       className={sharedClasses}
       {...props}
     >

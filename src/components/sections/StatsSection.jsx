@@ -4,6 +4,7 @@ import {
   AnimatedText,
   DataRail,
   ImpactFunnel,
+  InteractiveSurface,
   RevealSection,
   StatCounter,
   TechnicalLabel,
@@ -88,7 +89,9 @@ export function StatsSection() {
           </div>
 
           {/* Primary Anchor Metric */}
-          <motion.div
+          <InteractiveSurface
+            tilt={2.4}
+            lift={-3}
             initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
@@ -97,7 +100,8 @@ export function StatsSection() {
                 ? { duration: 0 }
                 : { duration: 0.7, ease: [0.22, 1, 0.36, 1] }
             }
-            className="relative border border-border-strong bg-surface/75 p-6 sm:p-8 lg:col-span-6"
+            data-cursor="interactive"
+            className="border border-border-strong bg-surface/75 p-6 sm:p-8 lg:col-span-6"
           >
             <span
               aria-hidden="true"
@@ -127,7 +131,7 @@ export function StatsSection() {
                 </p>
               </div>
             </div>
-          </motion.div>
+          </InteractiveSurface>
         </div>
 
         {/* Technical Funnel Visualization: 180 -> 50 -> 36H */}

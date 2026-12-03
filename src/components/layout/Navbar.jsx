@@ -92,7 +92,7 @@ export function Navbar() {
                   key={link.id}
                   href={link.href}
                   className={[
-                    'group relative py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors duration-200',
+                    'group relative py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] transition-all duration-250 ease-out hover:-translate-y-0.5',
                     isActive ? 'text-cyan' : 'text-ink-muted hover:text-ink',
                   ].join(' ')}
                 >
@@ -129,7 +129,7 @@ export function Navbar() {
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-expanded={mobileOpen}
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-ink-muted transition-colors hover:border-cyan hover:text-ink lg:hidden"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-ink-muted transition-all duration-200 hover:border-cyan hover:text-ink active:scale-95 lg:hidden"
             >
               {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>

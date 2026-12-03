@@ -28,9 +28,13 @@ export function Footer() {
             <a
               key={link.id}
               href={link.href}
-              className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted transition-colors hover:text-cyan"
+              className="group relative font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted transition-all duration-250 ease-out hover:-translate-y-0.5 hover:text-cyan active:scale-95"
             >
-              {link.label}
+              <span>{link.label}</span>
+              <span
+                aria-hidden="true"
+                className="absolute -bottom-1 left-0 h-px w-0 bg-cyan transition-all duration-300 group-hover:w-full"
+              />
             </a>
           ))}
         </nav>

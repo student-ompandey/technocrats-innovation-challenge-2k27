@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Quote, User } from 'lucide-react';
+import { InteractiveSurface } from './InteractiveSurface';
 
 /**
  * TestimonialTrack
@@ -47,7 +48,7 @@ export function TestimonialTrack({ quotes = [] }) {
             onClick={() => stepTo(activeIndex - 1)}
             disabled={activeIndex === 0}
             aria-label="Previous testimonial"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-border text-ink-muted transition-colors hover:border-cyan hover:text-cyan disabled:opacity-35"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-border text-ink-muted transition-all duration-250 hover:-translate-y-0.5 hover:border-cyan hover:text-cyan active:scale-95 disabled:opacity-35 disabled:hover:translate-y-0"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
@@ -56,7 +57,7 @@ export function TestimonialTrack({ quotes = [] }) {
             onClick={() => stepTo(activeIndex + 1)}
             disabled={activeIndex === quotes.length - 1}
             aria-label="Next testimonial"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-border text-ink-muted transition-colors hover:border-cyan hover:text-cyan disabled:opacity-35"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-border text-ink-muted transition-all duration-250 hover:-translate-y-0.5 hover:border-cyan hover:text-cyan active:scale-95 disabled:opacity-35 disabled:hover:translate-y-0"
           >
             <ArrowRight className="h-4 w-4" />
           </button>
@@ -72,8 +73,11 @@ export function TestimonialTrack({ quotes = [] }) {
           const inactiveTilt = idx % 2 === 0 ? -1 : 1;
 
           return (
-            <motion.blockquote
+            <InteractiveSurface
+              as="blockquote"
               key={item.id}
+              tilt={2.4}
+              lift={-3}
               initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
@@ -91,10 +95,10 @@ export function TestimonialTrack({ quotes = [] }) {
               onMouseEnter={() => setActiveIndex(idx)}
               data-cursor="interactive"
               className={[
-                'group relative flex min-w-[85vw] cursor-pointer snap-start flex-col justify-between border p-6 transition-colors duration-300 sm:min-w-[500px] sm:p-9 lg:min-w-[580px]',
+                'group flex min-w-[85vw] cursor-pointer snap-start flex-col justify-between border p-6 sm:min-w-[500px] sm:p-9 lg:min-w-[580px]',
                 isActive
                   ? 'border-border-cyan bg-surface-elevated/95 shadow-[0_0_32px_rgba(34,211,238,0.09)]'
-                  : 'border-border bg-surface/65 hover:border-border-strong',
+                  : 'border-border bg-surface/65 md:hover:border-border-strong',
               ].join(' ')}
             >
               <div className="flex items-center justify-between">
@@ -154,7 +158,7 @@ export function TestimonialTrack({ quotes = [] }) {
                   ].join(' ')}
                 />
               </footer>
-            </motion.blockquote>
+            </InteractiveSurface>
           );
         })}
       </div>

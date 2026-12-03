@@ -335,7 +335,7 @@ export function TechNetwork({ delay = 0.35 }) {
                   data-cursor="interactive"
                   aria-label={`${node.label}: ${node.role}`}
                   className={[
-                    'group absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 transition-all duration-300 sm:px-3',
+                    'group absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 transition-all duration-300 active:scale-95 sm:px-3',
                     node.isCore ? 'z-20' : 'z-10',
                     isActive
                       ? node.isCore

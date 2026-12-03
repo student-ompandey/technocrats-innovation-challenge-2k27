@@ -273,7 +273,7 @@ export function Hero() {
 
             <a
               href="#next-edition"
-              className="inline-flex items-center gap-2 rounded-full border border-border-strong bg-surface/70 px-4 py-3 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted transition-colors duration-300 hover:border-border-accent hover:text-ink sm:text-[11px]"
+              className="inline-flex items-center gap-2 rounded-full border border-border-strong bg-surface/70 px-4 py-3 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted transition-all duration-300 ease-out md:hover:-translate-y-0.5 md:hover:border-border-accent md:hover:text-ink md:hover:shadow-[0_8px_24px_-8px_rgba(255,107,43,0.22)] active:scale-[0.98] sm:text-[11px]"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
               {HERO_DATA.comingSoonTag}

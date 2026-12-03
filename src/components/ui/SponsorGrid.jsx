@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
+import { InteractiveSurface } from './InteractiveSurface';
 
 /**
  * SponsorGrid
@@ -72,8 +73,10 @@ export function SponsorGrid({
       {/* Monochrome-first sponsor plaques */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {partners.map((partner, idx) => (
-          <motion.div
+          <InteractiveSurface
             key={partner.id}
+            tilt={3.5}
+            lift={-3}
             initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
@@ -83,7 +86,7 @@ export function SponsorGrid({
                 : { duration: 0.55, delay: idx * 0.05, ease: [0.22, 1, 0.36, 1] }
             }
             data-cursor="interactive"
-            className="group relative flex min-h-[136px] flex-col justify-between overflow-hidden border border-border bg-surface/80 p-5 transition-all duration-500 hover:border-border-cyan hover:bg-surface-elevated hover:shadow-[0_0_26px_rgba(34,211,238,0.1)] sm:p-6"
+            className="group flex min-h-[136px] flex-col justify-between border border-border bg-surface/80 p-5 md:hover:border-border-cyan md:hover:bg-surface-elevated sm:p-6"
           >
             <div className="flex items-center justify-between">
               <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-subtle transition-colors duration-300 group-hover:text-cyan">
@@ -114,7 +117,7 @@ export function SponsorGrid({
               aria-hidden="true"
               className="h-px w-0 bg-gradient-to-r from-cyan via-violet to-accent transition-all duration-500 group-hover:w-full"
             />
-          </motion.div>
+          </InteractiveSurface>
         ))}
       </div>
     </div>

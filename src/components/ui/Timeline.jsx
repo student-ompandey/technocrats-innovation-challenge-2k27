@@ -75,7 +75,7 @@ export function Timeline({ stages = [] }) {
                       ease: [0.22, 1, 0.36, 1],
                     }
               }
-              className="group relative border-b border-border/60 pb-7 last:border-b-0 last:pb-0"
+              className="group relative border-b border-border/60 pb-7 transition-transform duration-300 ease-out md:hover:translate-x-1 last:border-b-0 last:pb-0"
             >
               {/* Milestone node with active pulse */}
               <span

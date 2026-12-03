@@ -112,9 +112,98 @@
   scrollbar-width: none;
 }
 
+/* Consistent Hover Shine, Cursor Border Shimmer & Touch Tap Feedback */
+.interactive-surface {
+  --mx: 50%;
+  --my: 50%;
+  transform-style: preserve-3d;
+  transition:
+    box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.interactive-surface-glow,
+.interactive-surface-border,
+.interactive-surface-shine {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.interactive-surface-glow {
+  background: radial-gradient(
+    280px circle at var(--mx) var(--my),
+    var(--surface-glow, rgba(34, 211, 238, 0.13)),
+    transparent 68%
+  );
+  transition: opacity 260ms ease-out;
+}
+
+.interactive-surface-border {
+  padding: 1px;
+  background: radial-gradient(
+    220px circle at var(--mx) var(--my),
+    rgba(34, 211, 238, 0.65),
+    rgba(139, 92, 246, 0.32) 45%,
+    transparent 72%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  transition: opacity 280ms ease-out;
+}
+
+.interactive-surface-shine {
+  background: linear-gradient(
+    115deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.075) 50%,
+    transparent 76%
+  );
+  transform: translateX(-115%);
+  transition:
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .interactive-surface:hover {
+    box-shadow:
+      0 18px 40px -16px rgba(0, 0, 0, 0.85),
+      0 0 26px -8px rgba(34, 211, 238, 0.18);
+  }
+
+  .interactive-surface:hover .interactive-surface-glow,
+  .interactive-surface:hover .interactive-surface-border {
+    opacity: 1;
+  }
+
+  .interactive-surface:hover .interactive-surface-shine {
+    opacity: 1;
+    transform: translateX(115%);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .interactive-surface:active {
+    transform: scale(0.988);
+    transition: transform 150ms ease-out;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .interactive-surface-shine,
+  .interactive-surface-glow,
+  .interactive-surface-border {
+    display: none;
   }
 
   *,

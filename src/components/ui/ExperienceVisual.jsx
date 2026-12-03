@@ -8,6 +8,7 @@ import {
   useTransform,
 } from 'framer-motion';
 import { Code2, Cpu, GitBranch, Music, Terminal } from 'lucide-react';
+import { InteractiveSurface } from './InteractiveSurface';
 
 const MODULE_ICONS = {
   'team-build': GitBranch,
@@ -144,12 +145,12 @@ export function ExperienceVisual({
                 onMouseEnter={() => onSelectState?.(idx)}
                 data-cursor="interactive"
                 className={[
-                  'relative flex flex-col items-start border px-3 py-2.5 text-left transition-all duration-300',
+                  'relative flex flex-col items-start border px-3 py-2.5 text-left transition-all duration-250 ease-out md:hover:-translate-y-0.5 active:scale-[0.98]',
                   isActive
                     ? 'border-border-cyan bg-surface-elevated text-ink shadow-[0_0_20px_rgba(34,211,238,0.12)]'
                     : isPast
-                    ? 'border-border bg-bg/90 text-ink-muted hover:border-border-strong'
-                    : 'border-border/60 bg-bg/60 text-ink-subtle hover:border-border',
+                    ? 'border-border bg-bg/90 text-ink-muted md:hover:border-border-strong'
+                    : 'border-border/60 bg-bg/60 text-ink-subtle md:hover:border-border',
                 ].join(' ')}
               >
                 <div className="flex w-full items-center justify-between">
@@ -214,8 +215,11 @@ export function ExperienceVisual({
           const isHovered = hoveredModule === mod.id;
 
           return (
-            <motion.div
+            <InteractiveSurface
               key={mod.id}
+              tilt={3.2}
+              lift={-3}
+              glowColor={tone.glow}
               initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
@@ -228,24 +232,15 @@ export function ExperienceVisual({
               onMouseLeave={() => setHoveredModule(null)}
               data-cursor="interactive"
               className={[
-                'group relative overflow-hidden border bg-bg/85 p-4 transition-all duration-300',
-                isHovered ? tone.border : 'border-border hover:border-border-strong',
+                'group border bg-bg/85 p-4',
+                isHovered ? tone.border : 'border-border md:hover:border-border-strong',
               ].join(' ')}
             >
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-                style={{
-                  opacity: isHovered ? 1 : 0,
-                  background: `radial-gradient(circle at 85% 20%, ${tone.glow}, transparent 70%)`,
-                }}
-              />
-
               <div className="relative z-10 flex items-center justify-between gap-2">
                 <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-ink-subtle">
                   {mod.code}
                 </span>
-                <Icon className={`h-3.5 w-3.5 ${tone.icon}`} />
+                <Icon className={`h-3.5 w-3.5 transition-transform duration-300 md:group-hover:scale-110 ${tone.icon}`} />
               </div>
 
               <h3 className="relative z-10 mt-2.5 font-display text-base font-bold uppercase tracking-tight text-ink sm:text-lg">
@@ -263,7 +258,7 @@ export function ExperienceVisual({
                   {mod.metric}
                 </span>
               </div>
-            </motion.div>
+            </InteractiveSurface>
           );
         })}
       </motion.div>

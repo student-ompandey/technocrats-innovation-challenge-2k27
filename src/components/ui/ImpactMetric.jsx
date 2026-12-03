@@ -35,12 +35,12 @@ export function ImpactMetric({ metric, index = 0 }) {
           ? { duration: 0 }
           : { duration: 0.55, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }
       }
-      className="group relative border-l border-border pl-5 transition-colors duration-300 hover:border-cyan/60 sm:pl-6"
+      className="group relative border-l border-border pl-5 transition-all duration-300 ease-out md:hover:-translate-y-0.5 md:hover:border-cyan/60 sm:pl-6"
     >
       {/* Measurement tick on the vertical rail */}
       <span
         aria-hidden="true"
-        className={`absolute top-1.5 -left-[2.5px] h-1 w-1 rounded-full ${tone.bar}`}
+        className={`absolute top-1.5 -left-[2.5px] h-1 w-1 rounded-full transition-transform duration-300 md:group-hover:scale-150 ${tone.bar}`}
       />
 
       <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted">

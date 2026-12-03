@@ -40,14 +40,15 @@ export function JourneyStage({
               x: isActive ? 6 : 0,
             }
       }
+      whileTap={shouldReduceMotion ? undefined : { scale: 0.99 }}
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       className={[
-        'group relative w-full border-l-2 py-4 pl-5 pr-4 text-left transition-colors duration-500 focus-visible:outline-none sm:py-5 sm:pl-7',
+        'group relative w-full border-l-2 py-4 pl-5 pr-4 text-left transition-colors duration-300 focus-visible:outline-none sm:py-5 sm:pl-7',
         isActive
           ? 'border-cyan bg-surface/75'
           : isReached
-          ? 'border-border-strong bg-transparent hover:bg-surface/40'
-          : 'border-border/50 bg-transparent hover:border-border-strong',
+          ? 'border-border-strong bg-transparent md:hover:bg-surface/50'
+          : 'border-border/50 bg-transparent md:hover:border-border-strong md:hover:bg-surface/35',
       ].join(' ')}
     >
       {/* Top stage metadata */}

@@ -312,45 +312,7 @@ export const WINNERS_DATA = {
   ],
 };
 
-export const GALLERY_DATA = {
-  index: '05',
-  kicker: '05 / VISUAL ARCHIVE',
-  heading: 'HACKATHON GALLERY',
-  subtitle:
-    'Asymmetric editorial gallery prepared for official 2K26 photography in src/assets/.',
-  frames: [
-    {
-      id: 'gal-01',
-      code: 'IMG_01 // LARGE_FEATURE',
-      caption: 'Opening Floor & National Kickoff — Official Photo Slot',
-      src: null,
-    },
-    {
-      id: 'gal-02',
-      code: 'IMG_02 // DETAIL',
-      caption: 'Rapid Prototyping & Debugging — Official Photo Slot',
-      src: null,
-    },
-    {
-      id: 'gal-03',
-      code: 'IMG_03 // WIDE_FRAME',
-      caption: '36-Hour Engineering Floor — Official Photo Slot',
-      src: null,
-    },
-    {
-      id: 'gal-04',
-      code: 'IMG_04 // PORTRAIT',
-      caption: 'Mentor Review & Architecture — Official Photo Slot',
-      src: null,
-    },
-    {
-      id: 'gal-05',
-      code: 'IMG_05 // FINALS_STAGE',
-      caption: 'Live Demos & Closing Stage — Official Photo Slot',
-      src: null,
-    },
-  ],
-};
+export { GALLERY_ARCHIVE as GALLERY_DATA } from './galleryData';
 
 export const SPONSORS_DATA = {
   index: '06',
