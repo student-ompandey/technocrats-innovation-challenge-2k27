@@ -7,20 +7,38 @@ export const HERO_DATA = {
   topLabel: 'TECHNOCRATS INNOVATION CHALLENGE',
   editionBadge: 'PAST EDITION • 2K26',
   headlineLines: [
-    { id: 'line-1', text: 'TECHNOCRATS', tone: 'ink', motionType: 'up' },
-    { id: 'line-2', text: 'INNOVATION', tone: 'cyan', motionType: 'glow' },
-    { id: 'line-3', text: 'CHALLENGE.', tone: 'ink', motionType: 'slide' },
+    { id: 'line-1', text: 'TECHNOCRATS', tone: 'ink', motionType: 'up', offsetClass: '' },
+    {
+      id: 'line-2',
+      text: 'INNOVATION',
+      tone: 'cyan',
+      motionType: 'glow',
+      offsetClass: 'sm:pl-[5%] lg:pl-[7%]',
+    },
+    {
+      id: 'line-3',
+      text: 'CHALLENGE.',
+      tone: 'ink',
+      motionType: 'slide',
+      offsetClass: 'sm:pl-[2%] lg:pl-[3%]',
+    },
   ],
   subtitle:
     'A look back at the ideas, teams and innovations that shaped the past edition.',
   ctaLabel: 'EXPLORE THE EXPERIENCE',
   ctaHref: '#intro',
+  comingSoonTag: '2K27 — COMING SOON',
   visualMeta: {
-    code: 'TIC // 2K26',
-    duration: '36H',
+    code: 'SYSTEM / 01',
+    duration: 'BUILD / 36H',
     dates: '03—05 APR 2026',
-    format: 'NATIONAL-LEVEL HACKATHON',
+    format: '2K26 ARCHIVE',
   },
+  codeSnippets: [
+    'const architecture = compile(ideas, { hours: 36 });',
+    'await network.sync(["IDEA", "CODE", "AI", "TEAM"]);',
+    'prototype.deploy({ target: "LIVE_DEMO", edition: "2K26" });',
+  ],
   networkNodes: [
     {
       id: 'tech',
