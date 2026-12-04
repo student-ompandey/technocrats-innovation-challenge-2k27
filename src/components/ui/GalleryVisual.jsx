@@ -27,7 +27,9 @@ export function GalleryVisual({
 }) {
   const frameRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 1023px)').matches : false
+  );
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
