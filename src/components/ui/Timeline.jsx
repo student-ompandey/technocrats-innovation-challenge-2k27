@@ -14,6 +14,7 @@ import {
  */
 export function Timeline({ stages = [] }) {
   const containerRef = useRef(null);
+  const lastReachedRef = useRef(0);
   const shouldReduceMotion = useReducedMotion();
   const [reachedIndex, setReachedIndex] = useState(0);
 
@@ -30,7 +31,10 @@ export function Timeline({ stages = [] }) {
       stages.length - 1,
       Math.max(0, Math.floor(latest * stages.length))
     );
-    setReachedIndex(idx);
+    if (idx !== lastReachedRef.current) {
+      lastReachedRef.current = idx;
+      setReachedIndex(idx);
+    }
   });
 
   return (

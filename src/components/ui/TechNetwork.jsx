@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion,
+  useInView,
   useMotionValue,
   useReducedMotion,
   useSpring,
@@ -54,10 +55,15 @@ const PULSE_EDGES = [
  * coding, connected systems, and prototype development.
  */
 export function TechNetwork({ delay = 0.35 }) {
+  const containerRef = useRef(null);
+  const isInView = useInView(containerRef, { amount: 0.05 });
   const shouldReduceMotion = useReducedMotion();
   const nodes = HERO_DATA.networkNodes;
   const snippets = HERO_DATA.codeSnippets;
-  const nodeMap = Object.fromEntries(nodes.map((n) => [n.id, n]));
+  const nodeMap = useMemo(
+    () => Object.fromEntries(nodes.map((n) => [n.id, n])),
+    [nodes]
+  );
 
   const [activeId, setActiveId] = useState('tech');
   const [userLocked, setUserLocked] = useState(false);
@@ -89,9 +95,9 @@ export function TechNetwork({ delay = 0.35 }) {
     rawY.set(0);
   };
 
-  // Automated occasional node activation + rotating code fragments
+  // Automated occasional node activation + rotating code fragments (only while visible)
   useEffect(() => {
-    if (shouldReduceMotion || userLocked) return;
+    if (shouldReduceMotion || userLocked || !isInView) return;
     const ids = nodes.map((n) => n.id);
     const interval = setInterval(() => {
       setActiveId((prev) => {
@@ -101,20 +107,21 @@ export function TechNetwork({ delay = 0.35 }) {
       setSnippetIndex((prev) => (prev + 1) % snippets.length);
     }, 3400);
     return () => clearInterval(interval);
-  }, [shouldReduceMotion, userLocked, nodes, snippets.length]);
+  }, [shouldReduceMotion, userLocked, isInView, nodes, snippets.length]);
 
   const activeNode = nodeMap[activeId] || nodes[0];
 
   return (
     <div
+      ref={containerRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       className="relative mx-auto w-full max-w-[540px] select-none"
     >
       {/* Subtle technological frame */}
-      <div className="relative overflow-hidden border border-border-strong/75 bg-surface/70 p-4 backdrop-blur-md sm:p-5">
-        {/* Subtle animated scan line */}
-        {!shouldReduceMotion && (
+      <div className="relative overflow-hidden border border-border-strong/75 bg-surface/92 p-4 sm:p-5">
+        {/* Subtle animated scan line (only while in viewport) */}
+        {!shouldReduceMotion && isInView && (
           <motion.div
             aria-hidden="true"
             animate={{ y: ['0%', '100%'], opacity: [0, 0.28, 0] }}
@@ -251,8 +258,9 @@ export function TechNetwork({ delay = 0.35 }) {
                 />
               ))}
 
-              {/* Flowing data pulses along selected edges */}
+              {/* Flowing data pulses along selected edges (paused off-screen) */}
               {!shouldReduceMotion &&
+                isInView &&
                 PULSE_EDGES.map((edge, idx) => {
                   const a = nodeMap[edge.from];
                   const b = nodeMap[edge.to];
@@ -310,8 +318,8 @@ export function TechNetwork({ delay = 0.35 }) {
                       : { opacity: 0, scale: 0.8 }
                   }
                   animate={
-                    shouldReduceMotion
-                      ? { opacity: 1, scale: 1 }
+                    shouldReduceMotion || !isInView
+                      ? { opacity: 1, scale: 1, y: 0 }
                       : {
                           opacity: 1,
                           scale: 1,
@@ -367,12 +375,12 @@ export function TechNetwork({ delay = 0.35 }) {
             style={shouldReduceMotion ? undefined : { x: foreX, y: foreY }}
             className="pointer-events-none absolute inset-0 z-20 will-change-transform"
           >
-            <div className="hidden sm:flex items-center gap-2 border border-border/80 bg-bg/85 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.18em] text-ink-muted backdrop-blur-sm absolute top-3 left-2">
+            <div className="hidden sm:flex items-center gap-2 border border-border/80 bg-bg/92 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.18em] text-ink-muted absolute top-3 left-2">
               <span className="h-1 w-1 rounded-full bg-cyan" />
               SYSTEM / 01
             </div>
 
-            <div className="hidden sm:flex items-center gap-2 border border-border/80 bg-bg/85 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.18em] text-ink-muted backdrop-blur-sm absolute right-2 bottom-3">
+            <div className="hidden sm:flex items-center gap-2 border border-border/80 bg-bg/92 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.18em] text-ink-muted absolute right-2 bottom-3">
               <span className="h-1 w-1 rounded-full bg-accent" />
               PROTOTYPE // BUILD / 36H
             </div>

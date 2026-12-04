@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion,
+  useInView,
   useMotionValue,
   useReducedMotion,
   useSpring,
@@ -51,6 +52,8 @@ export function ExperienceVisual({
   activeStateIndex = 2,
   onSelectState,
 }) {
+  const containerRef = useRef(null);
+  const isInView = useInView(containerRef, { amount: 0.05 });
   const shouldReduceMotion = useReducedMotion();
   const [hoveredModule, setHoveredModule] = useState(null);
 
@@ -78,6 +81,7 @@ export function ExperienceVisual({
 
   return (
     <motion.div
+      ref={containerRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
@@ -86,10 +90,10 @@ export function ExperienceVisual({
       transition={
         shouldReduceMotion ? { duration: 0 } : { duration: 0.75, ease: EASE_OUT }
       }
-      className="relative overflow-hidden border border-border-strong bg-surface/85 p-4 backdrop-blur-md sm:p-6"
+      className="relative overflow-hidden border border-border-strong bg-surface/94 p-4 sm:p-6"
     >
-      {/* Subtle animated scan line */}
-      {!shouldReduceMotion && (
+      {/* Subtle animated scan line (paused off-screen) */}
+      {!shouldReduceMotion && isInView && (
         <motion.div
           aria-hidden="true"
           animate={{ y: ['0%', '100%'], opacity: [0, 0.25, 0] }}
@@ -123,7 +127,7 @@ export function ExperienceVisual({
           aria-hidden="true"
           className="absolute top-3.5 right-4 left-4 hidden h-px bg-border sm:block"
         />
-        {!shouldReduceMotion && (
+        {!shouldReduceMotion && isInView && (
           <motion.span
             aria-hidden="true"
             animate={{ left: ['4%', '92%'], opacity: [0, 1, 1, 0] }}

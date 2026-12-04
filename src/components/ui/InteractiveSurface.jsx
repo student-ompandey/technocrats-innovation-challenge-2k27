@@ -1,13 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 
+// Shared singleton matchMedia subscription so 20+ surfaces don't register duplicate listeners
+const hoverSubscribers = new Set();
+let hoverMediaQuery = null;
+let canHoverCurrent = false;
+
+function getCanHover() {
+  if (typeof window === 'undefined') return false;
+  if (!hoverMediaQuery) {
+    hoverMediaQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+    canHoverCurrent = hoverMediaQuery.matches;
+    hoverMediaQuery.addEventListener('change', (e) => {
+      canHoverCurrent = e.matches;
+      hoverSubscribers.forEach((cb) => cb(canHoverCurrent));
+    });
+  }
+  return canHoverCurrent;
+}
+
 /**
  * InteractiveSurface
  * Reusable GPU-accelerated hover surface adding:
- * - Subtle 3D mouse-tracking tilt & lift (desktop pointer: fine only)
- * - Dynamic elevation shadow & soft cursor-following inner glow (via CSS vars, zero re-renders)
- * - Animated cursor-reactive border shimmer & diagonal light sweep
- * - Touch-friendly tap/press feedback on mobile & full prefers-reduced-motion support
+ * - Subtle 3D mouse-tracking tilt & lift (desktop hover: hover and pointer: fine only)
+ * - Soft cursor-following inner glow, gradient border shimmer & diagonal light sweep (desktop only)
+ * - Touch-friendly tap feedback on mobile & full prefers-reduced-motion support
  */
 export function InteractiveSurface({
   as = 'div',
@@ -25,15 +42,13 @@ export function InteractiveSurface({
 }) {
   const ref = useRef(null);
   const shouldReduceMotion = useReducedMotion();
-  const [canHover, setCanHover] = useState(false);
+  const [canHover, setCanHover] = useState(getCanHover);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
-    const sync = () => setCanHover(mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
+    const sync = (val) => setCanHover(val);
+    hoverSubscribers.add(sync);
+    setCanHover(getCanHover());
+    return () => hoverSubscribers.delete(sync);
   }, []);
 
   const rawRotateX = useMotionValue(0);
@@ -68,7 +83,7 @@ export function InteractiveSurface({
 
   const MotionTag = motion[as] || motion.div;
   const mergedStyle = {
-    ...(glowColor ? { '--surface-glow': glowColor } : undefined),
+    ...(glowColor && enable3D ? { '--surface-glow': glowColor } : undefined),
     ...style,
     ...(enable3D
       ? { transformPerspective: 950, rotateX, rotateY }
@@ -78,8 +93,8 @@ export function InteractiveSurface({
   return (
     <MotionTag
       ref={ref}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
+      onPointerMove={enable3D || onPointerMove ? handlePointerMove : undefined}
+      onPointerLeave={enable3D || onPointerLeave ? handlePointerLeave : undefined}
       whileHover={enable3D && lift !== 0 ? { y: lift } : undefined}
       whileTap={shouldReduceMotion ? undefined : { scale: 0.988 }}
       transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
@@ -91,17 +106,16 @@ export function InteractiveSurface({
     >
       {children}
 
-      {/* Cursor-following inner radial glow */}
-      <span aria-hidden="true" className="interactive-surface-glow z-20" />
-
-      {/* Animated gradient border shimmer */}
-      {borderShimmer && (
-        <span aria-hidden="true" className="interactive-surface-border z-20" />
-      )}
-
-      {/* Subtle diagonal shine sweep on hover */}
-      {shine && (
-        <span aria-hidden="true" className="interactive-surface-shine z-20" />
+      {enable3D && (
+        <>
+          <span aria-hidden="true" className="interactive-surface-glow z-20" />
+          {borderShimmer && (
+            <span aria-hidden="true" className="interactive-surface-border z-20" />
+          )}
+          {shine && (
+            <span aria-hidden="true" className="interactive-surface-shine z-20" />
+          )}
+        </>
       )}
     </MotionTag>
   );

@@ -95,6 +95,22 @@
   background-size: var(--grid-size) var(--grid-size);
 }
 
+@keyframes arch-grid-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-72px, -72px, 0);
+  }
+}
+
+@media (min-width: 768px) and (pointer: fine) {
+  .animate-arch-grid {
+    animation: arch-grid-drift 42s linear infinite;
+    will-change: transform;
+  }
+}
+
 /* Keep legacy class alias just in case */
 .bg-terminal-grid {
   background-image:

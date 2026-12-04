@@ -27,7 +27,7 @@ export function RevealSection({
           : { opacity: 0, y, scale: 0.99 }
       }
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.12 }}
+      viewport={{ once: true, amount: 'some' }}
       transition={
         shouldReduceMotion
           ? { duration: 0 }

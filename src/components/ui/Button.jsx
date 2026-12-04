@@ -31,7 +31,7 @@ export function Button({
       'hover:bg-cyan/25 hover:border-cyan hover:shadow-[0_0_24px_rgba(34,211,238,0.22)]',
     ].join(' '),
     secondary: [
-      'bg-surface/90 text-ink border border-border-strong backdrop-blur-sm',
+      'bg-surface/94 text-ink border border-border-strong',
       'hover:border-violet hover:text-violet-bright hover:bg-surface-elevated',
     ].join(' '),
     ghost: [

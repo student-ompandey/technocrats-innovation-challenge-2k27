@@ -56,10 +56,10 @@ export function JourneyStage({
         <div className="flex items-center gap-3">
           <span
             className={[
-              'font-display font-bold leading-none transition-all duration-500',
+              'origin-left font-display text-2xl font-bold leading-none transition-all duration-300 sm:text-3xl',
               isActive
-                ? 'text-3xl text-cyan sm:text-4xl'
-                : 'text-xl text-ink-subtle sm:text-2xl',
+                ? 'scale-110 text-cyan'
+                : 'scale-90 text-ink-subtle',
             ].join(' ')}
             style={
               isActive
@@ -72,10 +72,10 @@ export function JourneyStage({
 
           <h3
             className={[
-              'font-display font-bold uppercase tracking-tight transition-all duration-500',
+              'origin-left font-display text-xl font-bold uppercase tracking-tight transition-all duration-300 sm:text-2xl',
               isActive
-                ? 'text-2xl text-ink sm:text-3xl'
-                : 'text-lg text-ink-muted group-hover:text-ink sm:text-xl',
+                ? 'scale-105 text-ink'
+                : 'scale-95 text-ink-muted group-hover:text-ink',
             ].join(' ')}
           >
             {stage.title}
@@ -103,20 +103,17 @@ export function JourneyStage({
           {stage.caption}
         </p>
 
-        <motion.div
-          initial={false}
-          animate={{
-            height: isActive ? 'auto' : 0,
-            opacity: isActive ? 1 : 0,
-          }}
-          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="overflow-hidden"
+        <div
+          className={[
+            'pt-1 transition-all duration-300 ease-out',
+            isActive ? 'opacity-100 translate-x-0' : 'opacity-30 -translate-x-0.5',
+          ].join(' ')}
         >
-          <span className="inline-flex items-center gap-2 pt-1 font-mono text-[10px] uppercase tracking-[0.18em] text-cyan">
+          <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-cyan">
             <span className="h-1 w-1 rounded-full bg-cyan" />
             {stage.codeTag}
           </span>
-        </motion.div>
+        </div>
       </div>
     </motion.button>
   );

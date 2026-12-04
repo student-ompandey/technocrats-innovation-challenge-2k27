@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion,
@@ -17,23 +17,24 @@ import { NAV_LINKS, SITE_META } from '../../data/siteConfig';
 export function Navbar() {
   const { scrollY } = useScroll();
   const shouldReduceMotion = useReducedMotion();
+  const scrolledRef = useRef(false);
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('intro');
 
   useMotionValueEvent(scrollY, 'change', (latest) => {
-    setScrolled(latest > 40);
+    const next = latest > 40;
+    if (next !== scrolledRef.current) {
+      scrolledRef.current = next;
+      setScrolled(next);
+    }
   });
 
-  // Track currently visible section for active nav indicator
+  // Track currently visible section for active nav indicator (supports lazy-mounted sections)
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const sectionIds = NAV_LINKS.map((l) => l.id);
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter(Boolean);
-
-    if (elements.length === 0) return;
+    const observed = new Set();
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -45,8 +46,30 @@ export function Navbar() {
       { rootMargin: '-35% 0px -50% 0px', threshold: 0.05 }
     );
 
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    const observeAll = () => {
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (el && !observed.has(el)) {
+          observed.add(el);
+          observer.observe(el);
+        }
+      }
+    };
+
+    observeAll();
+
+    const mainEl = document.querySelector('main');
+    const mutationObserver = mainEl
+      ? new MutationObserver(() => observeAll())
+      : null;
+    if (mutationObserver && mainEl) {
+      mutationObserver.observe(mainEl, { childList: true, subtree: true });
+    }
+
+    return () => {
+      observer.disconnect();
+      mutationObserver?.disconnect();
+    };
   }, []);
 
   return (
@@ -65,8 +88,8 @@ export function Navbar() {
           className={[
             'mx-auto flex h-13 max-w-6xl items-center justify-between rounded-full border px-4 transition-all duration-500 sm:px-6',
             scrolled
-              ? 'border-border-strong bg-bg/90 shadow-[0_12px_40px_rgba(0,0,0,0.7)] backdrop-blur-xl'
-              : 'border-white/[0.08] bg-surface/50 backdrop-blur-md',
+              ? 'border-border-strong bg-bg/95 shadow-[0_12px_40px_rgba(0,0,0,0.7)] md:bg-bg/90 md:backdrop-blur-xl'
+              : 'border-white/[0.08] bg-surface/90 md:bg-surface/55 md:backdrop-blur-md',
           ].join(' ')}
         >
           {/* Brand */}
@@ -145,7 +168,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
             transition={{ duration: 0.25, ease: 'easeOut' }}
-            className="fixed inset-x-3 top-20 z-40 rounded-2xl border border-border-strong bg-surface/95 p-5 shadow-2xl backdrop-blur-xl lg:hidden"
+            className="fixed inset-x-3 top-20 z-40 rounded-2xl border border-border-strong bg-surface/98 p-5 shadow-2xl md:backdrop-blur-xl lg:hidden"
           >
             <nav aria-label="Mobile Navigation" className="flex flex-col gap-1">
               {NAV_LINKS.map((link, idx) => {

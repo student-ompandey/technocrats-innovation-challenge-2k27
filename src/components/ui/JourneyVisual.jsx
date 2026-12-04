@@ -1,4 +1,5 @@
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { useRef } from 'react';
+import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion';
 import { Check, Code2, Cpu, GitMerge, Lightbulb, Monitor } from 'lucide-react';
 
 const EASE_OUT = [0.22, 1, 0.36, 1];
@@ -375,6 +376,8 @@ const STAGE_ICONS = {
  * diagrams for IDEA, TEAM, BUILD, PRESENT, and INNOVATE.
  */
 export function JourneyVisual({ stage, compact = false }) {
+  const containerRef = useRef(null);
+  const isInView = useInView(containerRef, { amount: 0.05 });
   const shouldReduceMotion = useReducedMotion();
   if (!stage) return null;
 
@@ -398,7 +401,7 @@ export function JourneyVisual({ stage, compact = false }) {
   };
 
   return (
-    <div className="relative overflow-hidden border border-border-strong bg-surface/85 p-5 backdrop-blur-md sm:p-6">
+    <div ref={containerRef} className="relative overflow-hidden border border-border-strong bg-surface/94 p-5 sm:p-6">
       {/* Subtle architectural corner markers */}
       <span
         aria-hidden="true"
@@ -409,8 +412,8 @@ export function JourneyVisual({ stage, compact = false }) {
         className="absolute right-0 bottom-0 h-2.5 w-2.5 border-b border-r border-accent"
       />
 
-      {/* Subtle scan line */}
-      {!shouldReduceMotion && (
+      {/* Subtle scan line (paused off-screen) */}
+      {!shouldReduceMotion && isInView && (
         <motion.div
           aria-hidden="true"
           animate={{ y: ['0%', '100%'], opacity: [0, 0.24, 0] }}
@@ -438,13 +441,13 @@ export function JourneyVisual({ stage, compact = false }) {
             initial={
               shouldReduceMotion
                 ? { opacity: 1 }
-                : { opacity: 0, y: 10, filter: 'blur(4px)' }
+                : { opacity: 0, y: 10 }
             }
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            animate={{ opacity: 1, y: 0 }}
             exit={
               shouldReduceMotion
                 ? { opacity: 0 }
-                : { opacity: 0, y: -10, filter: 'blur(4px)' }
+                : { opacity: 0, y: -10 }
             }
             transition={{ duration: 0.48, ease: EASE_OUT }}
             className="h-full w-full"

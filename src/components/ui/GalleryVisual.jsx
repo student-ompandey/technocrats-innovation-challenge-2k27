@@ -9,15 +9,34 @@ const CLIP_INITIAL = {
   left: 'inset(0% 12% 0% 0%)',
 };
 
+function GalleryParallaxTrack({ targetRef, range, children }) {
+  const { scrollYProgress } = useScroll({
+    target: targetRef,
+    offset: ['start end', 'end start'],
+  });
+  const imageY = useTransform(scrollYProgress, [0, 1], [-range, range]);
+
+  return (
+    <motion.div
+      style={{ y: imageY }}
+      className="h-[112%] w-full -mt-[6%] will-change-transform"
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 /**
  * GalleryVisual
  * Cinematic photograph frame with directional clip-mask reveal, scale settle
- * (1.06 -> 1 on desktop, 1.04 -> 1 on mobile), smooth scroll parallax,
- * lazy loading, and restrained desktop hover zoom.
+ * (1.06 -> 1 on desktop, 1.04 -> 1 on mobile), GPU-composited scroll parallax,
+ * lazy loading with explicit dimensions, and restrained desktop hover zoom.
  */
 export function GalleryVisual({
   src,
   alt,
+  width,
+  height,
   aspectClass = 'aspect-[16/10]',
   objectPosition = 'object-center',
   direction = 'up',
@@ -40,22 +59,10 @@ export function GalleryVisual({
     return () => mq.removeEventListener('change', sync);
   }, []);
 
-  const { scrollYProgress } = useScroll({
-    target: frameRef,
-    offset: ['start end', 'end start'],
-  });
-
   const activeRange = isMobile ? mobileParallax : parallaxStrength;
-  const imageY = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [-activeRange, activeRange]
-  );
-
   const initialClip = isMobile
     ? CLIP_INITIAL.up
     : CLIP_INITIAL[direction] || CLIP_INITIAL.up;
-
   const initialScale = isMobile ? 1.04 : 1.06;
 
   const handlePointerMove = (e) => {
@@ -69,10 +76,41 @@ export function GalleryVisual({
     el.style.setProperty('--my', `${py.toFixed(1)}%`);
   };
 
+  const innerPhoto = (
+    <motion.div
+      initial={
+        shouldReduceMotion
+          ? { opacity: 1, scale: 1 }
+          : { opacity: 0, scale: initialScale }
+      }
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true, amount: 0.16 }}
+      transition={
+        shouldReduceMotion
+          ? { duration: 0 }
+          : { duration: 0.95, delay: delay + 0.05, ease: EASE_OUT }
+      }
+      className="h-full w-full will-change-transform"
+    >
+      <img
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        loading="lazy"
+        decoding="async"
+        className={[
+          'h-full w-full object-cover transition-transform duration-700 ease-out md:group-hover:scale-[1.035]',
+          objectPosition,
+        ].join(' ')}
+      />
+    </motion.div>
+  );
+
   return (
     <motion.div
       ref={frameRef}
-      onPointerMove={handlePointerMove}
+      onPointerMove={!isMobile ? handlePointerMove : undefined}
       whileHover={!shouldReduceMotion && !isMobile ? { y: -3 } : undefined}
       whileTap={shouldReduceMotion ? undefined : { scale: 0.99 }}
       initial={
@@ -92,9 +130,14 @@ export function GalleryVisual({
         aspectClass,
       ].join(' ')}
     >
-      <span aria-hidden="true" className="interactive-surface-glow z-20" />
-      <span aria-hidden="true" className="interactive-surface-border z-20" />
-      <span aria-hidden="true" className="interactive-surface-shine z-20" />
+      {!isMobile && (
+        <>
+          <span aria-hidden="true" className="interactive-surface-glow z-20" />
+          <span aria-hidden="true" className="interactive-surface-border z-20" />
+          <span aria-hidden="true" className="interactive-surface-shine z-20" />
+        </>
+      )}
+
       {/* Subtle architectural corner markers on desktop hover */}
       <span
         aria-hidden="true"
@@ -105,44 +148,18 @@ export function GalleryVisual({
         className="pointer-events-none absolute right-0 bottom-0 z-20 h-2.5 w-2.5 border-b border-r border-accent/0 transition-colors duration-500 md:group-hover:border-accent"
       />
 
-      {/* Scroll-linked vertical parallax wrapper */}
-      <motion.div
-        style={shouldReduceMotion ? undefined : { y: imageY }}
-        className="h-[112%] w-full -mt-[6%] will-change-transform"
-      >
-        {/* Scale & opacity reveal wrapper */}
-        <motion.div
-          initial={
-            shouldReduceMotion
-              ? { opacity: 1, scale: 1 }
-              : { opacity: 0, scale: initialScale }
-          }
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true, amount: 0.16 }}
-          transition={
-            shouldReduceMotion
-              ? { duration: 0 }
-              : { duration: 0.95, delay: delay + 0.05, ease: EASE_OUT }
-          }
-          className="h-full w-full will-change-transform"
-        >
-          <img
-            src={src}
-            alt={alt}
-            loading="lazy"
-            decoding="async"
-            className={[
-              'h-full w-full object-cover brightness-[0.88] saturate-[0.9] transition-all duration-700 ease-out md:group-hover:scale-[1.035] md:group-hover:brightness-100 md:group-hover:saturate-100',
-              objectPosition,
-            ].join(' ')}
-          />
-        </motion.div>
-      </motion.div>
+      {!shouldReduceMotion && activeRange > 0 ? (
+        <GalleryParallaxTrack targetRef={frameRef} range={activeRange}>
+          {innerPhoto}
+        </GalleryParallaxTrack>
+      ) : (
+        <div className="h-full w-full">{innerPhoto}</div>
+      )}
 
-      {/* Subtle atmospheric overlay brightening slightly on hover */}
+      {/* Subtle atmospheric overlay (replaces expensive CSS image filter passes) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bg/70 via-transparent to-bg/20 opacity-55 transition-opacity duration-500 md:group-hover:opacity-75"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bg/75 via-bg/10 to-bg/25 opacity-70 transition-opacity duration-500 md:group-hover:opacity-45"
       />
     </motion.div>
   );

@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import {
   motion,
+  useInView,
   useReducedMotion,
   useScroll,
   useTransform,
@@ -19,6 +20,7 @@ const EASE_CINEMATIC = [0.22, 1, 0.36, 1];
 export function Hero() {
   const sectionRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
+  const isInView = useInView(sectionRef, { amount: 0.05 });
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -63,13 +65,13 @@ export function Hero() {
         />
         <motion.div
           animate={
-            shouldReduceMotion
-              ? undefined
+            shouldReduceMotion || !isInView
+              ? { opacity: 0.75 }
               : { opacity: [0.6, 0.9, 0.6] }
           }
           transition={
-            shouldReduceMotion
-              ? undefined
+            shouldReduceMotion || !isInView
+              ? { duration: 0.3 }
               : { duration: 10, repeat: Infinity, ease: 'easeInOut' }
           }
           className="absolute inset-0"
@@ -172,34 +174,19 @@ export function Hero() {
                     <motion.span
                       initial={lineInitial}
                       animate={{ opacity: 1, y: 0, x: 0 }}
-                      transition={timing(0.28 + index * 0.12, 0.7)}
+                      transition={timing(0.06 + index * 0.08, 0.52)}
                       className={[
                         'block',
                         line.tone === 'cyan' ? 'text-cyan' : 'text-ink',
                       ].join(' ')}
                     >
                       {line.tone === 'cyan' && !shouldReduceMotion ? (
-                        <motion.span
-                          initial={{
-                            textShadow: '0 0 0px rgba(34,211,238,0)',
-                          }}
-                          animate={{
-                            textShadow: [
-                              '0 0 10px rgba(34,211,238,0.14)',
-                              '0 0 22px rgba(34,211,238,0.32)',
-                              '0 0 10px rgba(34,211,238,0.14)',
-                            ],
-                          }}
-                          transition={{
-                            duration: 4.5,
-                            delay: 0.45,
-                            repeat: Infinity,
-                            ease: 'easeInOut',
-                          }}
+                        <span
                           className="inline-block"
+                          style={{ textShadow: '0 0 18px rgba(34,211,238,0.22)' }}
                         >
                           {line.text}
-                        </motion.span>
+                        </span>
                       ) : (
                         line.text
                       )}
@@ -210,14 +197,14 @@ export function Hero() {
             </h1>
           </div>
 
-          {/* 5. Supporting Paragraph (soft blur-to-sharp after heading) */}
+          {/* 5. Supporting Paragraph */}
           <motion.p
             initial={
               shouldReduceMotion
                 ? { opacity: 1, y: 0 }
-                : { opacity: 0, y: 16, filter: 'blur(6px)' }
+                : { opacity: 0, y: 16 }
             }
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            animate={{ opacity: 1, y: 0 }}
             transition={timing(0.68, 0.62)}
             className="mt-5 max-w-xl text-sm leading-relaxed text-ink-muted sm:mt-7 sm:text-lg"
           >

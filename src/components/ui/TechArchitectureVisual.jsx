@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from 'framer-motion';
+import { useRef } from 'react';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { Code2, Cpu, GitBranch, Terminal } from 'lucide-react';
 import { TECH_ARCHITECTURE_DATA } from '../../data/archiveData';
 
@@ -15,11 +16,13 @@ const NODE_ICONS = {
  * using circuit traces, flowing data pulses, and live code fragments.
  */
 export function TechArchitectureVisual() {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { amount: 0.05 });
   const shouldReduceMotion = useReducedMotion();
   const nodes = TECH_ARCHITECTURE_DATA.nodes;
 
   return (
-    <div className="relative overflow-hidden border border-border-strong/80 bg-surface/75 p-5 backdrop-blur-sm sm:p-7">
+    <div ref={ref} className="relative overflow-hidden border border-border-strong/80 bg-surface/92 p-5 sm:p-7">
       {/* Subtle circuit trace grid */}
       <div
         aria-hidden="true"
@@ -63,7 +66,7 @@ export function TechArchitectureVisual() {
             viewport={{ once: true, amount: 0.4 }}
             transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
           />
-          {!shouldReduceMotion && (
+          {!shouldReduceMotion && isInView && (
             <motion.circle
               r="3.5"
               fill="#22D3EE"

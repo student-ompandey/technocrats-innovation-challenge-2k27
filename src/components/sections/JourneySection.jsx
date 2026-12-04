@@ -1,6 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
 import {
-  AnimatePresence,
   motion,
   useMotionValueEvent,
   useReducedMotion,
@@ -134,7 +133,7 @@ export function JourneySection() {
                   const isReached = idx <= activeIndex;
 
                   return (
-                    <div key={stage.id} className="space-y-4">
+                    <div key={stage.id}>
                       <JourneyStage
                         stage={stage}
                         index={idx}
@@ -143,35 +142,22 @@ export function JourneySection() {
                         onSelect={handleSelectStage}
                         onInViewActive={handleMobileInView}
                       />
-
-                      {/* Mobile/Tablet inline compact visual for active stage */}
-                      <div className="lg:hidden">
-                        <AnimatePresence initial={false}>
-                          {isActive && (
-                            <motion.div
-                              initial={
-                                shouldReduceMotion
-                                  ? { opacity: 1 }
-                                  : { opacity: 0, height: 0 }
-                              }
-                              animate={{ opacity: 1, height: 'auto' }}
-                              exit={
-                                shouldReduceMotion
-                                  ? { opacity: 0 }
-                                  : { opacity: 0, height: 0 }
-                              }
-                              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                              className="overflow-hidden"
-                            >
-                              <JourneyVisual stage={stage} compact />
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                      </div>
                     </div>
                   );
                 })}
               </div>
+            </div>
+
+            {/* Mobile/Tablet Single Fixed-Height Stage Visual (zero scroll layout shift) */}
+            <div className="lg:hidden">
+              <div className="mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted">
+                <span className="flex items-center gap-2 text-cyan">
+                  <span className="h-1.5 w-1.5 rounded-full bg-cyan" />
+                  ACTIVE_STAGE // {activeStage.step} OF 0{stages.length}
+                </span>
+                <span className="text-ink-subtle">TAP OR SCROLL STAGES</span>
+              </div>
+              <JourneyVisual stage={activeStage} compact />
             </div>
 
             {/* RIGHT (Desktop): Sticky Stage Visualization */}

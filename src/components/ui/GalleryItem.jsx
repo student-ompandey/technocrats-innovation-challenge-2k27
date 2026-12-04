@@ -4,6 +4,22 @@ import { GalleryVisual } from './GalleryVisual';
 
 const EASE_OUT = [0.22, 1, 0.36, 1];
 
+function OuterParallax({ targetRef, offset, className = '', children }) {
+  const { scrollYProgress } = useScroll({
+    target: targetRef,
+    offset: ['start end', 'end start'],
+  });
+  const outerY = useTransform(scrollYProgress, [0, 1], [offset, -offset]);
+  return (
+    <motion.div
+      style={{ y: outerY }}
+      className={['will-change-transform', className].filter(Boolean).join(' ')}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 /**
  * GalleryItem
  * Editorial photograph unit with alternating directional reveal, subtle
@@ -33,17 +49,6 @@ export function GalleryItem({
     return () => mq.removeEventListener('change', sync);
   }, []);
 
-  const { scrollYProgress } = useScroll({
-    target: itemRef,
-    offset: ['start end', 'end start'],
-  });
-
-  const outerY = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [parallaxOffset, -parallaxOffset]
-  );
-
   const direction = item.direction || 'up';
   const entryInitial = shouldReduceMotion
     ? { opacity: 1, x: 0, y: 0 }
@@ -55,14 +60,11 @@ export function GalleryItem({
     ? { opacity: 0, x: -24, y: 18 }
     : { opacity: 0, x: 0, y: 32 };
 
-  return (
+  const useOuterParallax = !shouldReduceMotion && !isMobile && parallaxOffset !== 0;
+
+  const figureContent = (
     <motion.figure
       ref={itemRef}
-      style={
-        shouldReduceMotion || isMobile || parallaxOffset === 0
-          ? undefined
-          : { y: outerY }
-      }
       initial={entryInitial}
       whileInView={{ opacity: 1, x: 0, y: 0 }}
       viewport={{ once: true, amount: 0.14 }}
@@ -72,13 +74,18 @@ export function GalleryItem({
           : { duration: 0.78, delay, ease: EASE_OUT }
       }
       data-cursor="interactive"
-      className={['group relative will-change-transform', className]
+      className={[
+        'group relative will-change-transform',
+        !useOuterParallax ? className : '',
+      ]
         .filter(Boolean)
         .join(' ')}
     >
       <GalleryVisual
         src={item.src}
         alt={item.alt}
+        width={item.width}
+        height={item.height}
         aspectClass={item.aspectClass}
         objectPosition={item.objectPosition}
         direction={direction}
@@ -142,4 +149,14 @@ export function GalleryItem({
       </figcaption>
     </motion.figure>
   );
+
+  if (useOuterParallax) {
+    return (
+      <OuterParallax targetRef={itemRef} offset={parallaxOffset} className={className}>
+        {figureContent}
+      </OuterParallax>
+    );
+  }
+
+  return figureContent;
 }

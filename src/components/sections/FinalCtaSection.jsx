@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, Lock } from 'lucide-react';
 import { FINAL_CTA_DATA } from '../../data/archiveData';
@@ -6,21 +6,21 @@ import { AnimatedText, MagneticButton, RevealSection } from '../ui';
 
 /**
  * FinalCtaSection (Section 10 — THE NEXT CHAPTER STARTS HERE.)
- * Dramatic closing with cursor-following glow, magnetic 2K27 — COMING SOON button,
- * and non-navigating coming-soon notice.
+ * Dramatic closing with cursor-following glow (CSS custom properties, zero re-renders),
+ * magnetic 2K27 — COMING SOON button, and non-navigating coming-soon notice.
  */
 export function FinalCtaSection() {
+  const spotlightRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
-  const [spot, setSpot] = useState({ x: 50, y: 50 });
   const [clickedNotice, setClickedNotice] = useState(false);
 
   const handlePointerMove = (e) => {
     if (shouldReduceMotion || e.pointerType === 'touch') return;
+    const el = spotlightRef.current;
+    if (!el) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    setSpot({
-      x: ((e.clientX - rect.left) / rect.width) * 100,
-      y: ((e.clientY - rect.top) / rect.height) * 100,
-    });
+    el.style.setProperty('--sx', `${(((e.clientX - rect.left) / rect.width) * 100).toFixed(1)}%`);
+    el.style.setProperty('--sy', `${(((e.clientY - rect.top) / rect.height) * 100).toFixed(1)}%`);
   };
 
   return (
@@ -31,10 +31,14 @@ export function FinalCtaSection() {
     >
       {/* Subtle cursor-reactive spotlight */}
       <div
+        ref={spotlightRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 transition-opacity duration-500"
         style={{
-          background: `radial-gradient(520px circle at ${spot.x}% ${spot.y}%, rgba(34, 211, 238, 0.1), rgba(139, 92, 246, 0.05) 45%, transparent 75%)`,
+          '--sx': '50%',
+          '--sy': '50%',
+          background:
+            'radial-gradient(520px circle at var(--sx) var(--sy), rgba(34, 211, 238, 0.1), rgba(139, 92, 246, 0.05) 45%, transparent 75%)',
         }}
       />
 
