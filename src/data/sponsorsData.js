@@ -1,53 +1,61 @@
+import dsplLogo from '../assets/sponsors/dspl-tech-logo.png';
+import codingThinkerLogo from '../assets/sponsors/coding-thinker-logo.png';
+import vexiteLogo from '../assets/sponsors/vexite-studio-logo.svg';
+
 /**
- * Sponsors & Alliances Data (Section 06 — THE ALLIANCES)
- * Contains strictly verified TIC 2K26 sponsor names and categories.
- * Title Sponsor remains explicitly reserved until official partner details are confirmed.
+ * Sponsors & Partners Data
+ * Strictly uses verified TIC 2K26 sponsor names, categories, and official logos.
+ * Title Sponsor remains explicitly reserved pending official partner confirmation.
  */
 
 export const SPONSORS_ARCHIVE = {
-  index: '06',
-  kicker: 'THE ALLIANCES',
-  headingLines: ['POWERING THE', 'INNOVATION.'],
+  eyebrow: 'Partners & Support',
+  heading: 'Organizations backing the build.',
   subtitle:
-    'The partners and supporters behind Technocrats Innovation Challenge 2K26.',
-  closingMark: 'ALLIANCES // TIC 2K26',
+    'The sponsors and technical partners supporting Technocrats Innovation Challenge 2K26.',
   titleSponsor: {
     id: 'title-sponsor',
-    category: 'TITLE_SPONSOR',
-    tierLabel: 'TITLE SPONSOR',
-    secondaryLabel: 'PRIMARY ALLIANCE',
-    editionLabel: 'TIC // 2K26',
+    tierLabel: 'Title Sponsor',
+    secondaryLabel: 'Primary Partner',
+    editionLabel: 'TIC 2K26',
     name: null,
     logo: null,
-    reservedStatus: 'TITLE_SPONSOR // SLOT RESERVED',
+    reservedTitle: 'Title Sponsor Slot Reserved',
+    reservedSubtitle: 'Official partner identity pending archival confirmation.',
   },
   tiers: [
     {
       id: 'dspl-tech',
-      index: '01',
-      tierLabel: 'GOLD TIER',
+      tierLabel: 'Gold Tier',
       name: 'DSPL TECH',
-      logo: null,
-      accent: 'accent',
-      prominence: 'gold',
+      logo: dsplLogo,
+      logoAlt: 'DSPL TECH official logo',
+      logoWidth: 407,
+      logoHeight: 373,
+      logoSurface: 'light',
+      logoPaddingClass: 'p-2',
     },
     {
       id: 'coding-thinker',
-      index: '02',
-      tierLabel: 'SILVER TIER',
+      tierLabel: 'Silver Tier',
       name: 'Coding Thinker',
-      logo: null,
-      accent: 'cyan',
-      prominence: 'silver',
+      logo: codingThinkerLogo,
+      logoAlt: 'Coding Thinker official logo',
+      logoWidth: 510,
+      logoHeight: 543,
+      logoSurface: 'light',
+      logoPaddingClass: 'p-1.5',
     },
     {
       id: 'vexite-studio',
-      index: '03',
-      tierLabel: 'TECH SUPPORT',
+      tierLabel: 'Tech Support',
       name: 'Vexite Studio',
-      logo: null,
-      accent: 'violet',
-      prominence: 'support',
+      logo: vexiteLogo,
+      logoAlt: 'Vexite Studio official logo',
+      logoWidth: 128,
+      logoHeight: 128,
+      logoSurface: 'dark',
+      logoPaddingClass: 'p-3',
     },
   ],
 };

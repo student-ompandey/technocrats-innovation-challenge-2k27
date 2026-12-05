@@ -1,7 +1,7 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Layout } from './components/layout';
-import { Hero, PastHackathonIntro } from './components/sections';
-import { WebsitePreloader } from './components/ui';
+import { Hero, JourneySection } from './components/sections';
 
 const loadExperience = () =>
   import('./components/sections/ExperienceSection').then((m) => ({
@@ -11,13 +11,13 @@ const loadStats = () =>
   import('./components/sections/StatsSection').then((m) => ({
     default: m.StatsSection,
   }));
-const loadWinners = () =>
-  import('./components/sections/WinnersSection').then((m) => ({
-    default: m.WinnersSection,
-  }));
-const loadGallery = () =>
+const loadGallerySection = () =>
   import('./components/sections/GallerySection').then((m) => ({
     default: m.GallerySection,
+  }));
+const loadGalleryPage = () =>
+  import('./components/sections/GalleryPage').then((m) => ({
+    default: m.GalleryPage,
   }));
 const loadSponsors = () =>
   import('./components/sections/SponsorsSection').then((m) => ({
@@ -38,82 +38,159 @@ const loadFinalCta = () =>
 
 const ExperienceSection = lazy(loadExperience);
 const StatsSection = lazy(loadStats);
-const WinnersSection = lazy(loadWinners);
-const GallerySection = lazy(loadGallery);
+const GallerySection = lazy(loadGallerySection);
+const GalleryPage = lazy(loadGalleryPage);
 const SponsorsSection = lazy(loadSponsors);
 const TestimonialsSection = lazy(loadTestimonials);
 const TimelineSection = lazy(loadTimeline);
 const FinalCtaSection = lazy(loadFinalCta);
 
-function SectionPlaceholder({ id, minHeightClass = 'min-h-[420px]' }) {
+const EASE_OUT = [0.22, 1, 0.36, 1];
+
+function isGalleryRoute() {
+  if (typeof window === 'undefined') return false;
   return (
-    <div
-      id={id}
-      aria-hidden="true"
-      className={`border-t border-border bg-bg ${minHeightClass}`}
-    />
+    window.location.hash === '#/gallery' ||
+    window.location.pathname === '/gallery'
   );
+}
+
+function SectionFallback({ id, minHeightClass = 'min-h-[360px]' }) {
+  return <div id={id} aria-hidden="true" className={minHeightClass} />;
 }
 
 /**
  * Root Application
- * Continuous digital archive storytelling experience for Technocrats Innovation Challenge 2K26 -> 2K27.
- * Hero and Journey load eagerly; downstream sections split into lazy chunks and warm during browser idle.
+ * Warm editorial Technocrats Innovation Challenge 2K26 -> 2K27 experience
+ * with smooth route transitions between Homepage and Dedicated Full Gallery (#/gallery).
  */
 function App() {
+  const shouldReduceMotion = useReducedMotion();
+  const [page, setPage] = useState(() => (isGalleryRoute() ? 'gallery' : 'home'));
+
+  useEffect(() => {
+    const syncRoute = () => {
+      setPage(isGalleryRoute() ? 'gallery' : 'home');
+    };
+    window.addEventListener('hashchange', syncRoute);
+    window.addEventListener('popstate', syncRoute);
+    return () => {
+      window.removeEventListener('hashchange', syncRoute);
+      window.removeEventListener('popstate', syncRoute);
+    };
+  }, []);
+
   useEffect(() => {
     const warmChunks = () => {
       loadExperience();
       loadStats();
-      loadWinners();
-      loadGallery();
+      loadGallerySection();
       loadSponsors();
       loadTestimonials();
       loadTimeline();
       loadFinalCta();
+      loadGalleryPage();
     };
 
     if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-      const id = window.requestIdleCallback(warmChunks, { timeout: 250 });
+      const id = window.requestIdleCallback(warmChunks, { timeout: 600 });
       return () => window.cancelIdleCallback(id);
     }
 
-    const timer = setTimeout(warmChunks, 80);
+    const timer = setTimeout(warmChunks, 200);
     return () => clearTimeout(timer);
   }, []);
 
+  const openGalleryPage = useCallback(() => {
+    window.location.hash = '#/gallery';
+    setPage('gallery');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const navigateHome = useCallback(() => {
+    if (window.location.hash) {
+      window.history.pushState(null, '', `${window.location.pathname}${window.location.search}`);
+    }
+    setPage('home');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const navigateHomeSection = useCallback((sectionId) => {
+    const scrollToTarget = () => {
+      const el = document.getElementById(sectionId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+
+    if (isGalleryRoute()) {
+      window.history.pushState(null, '', `${window.location.pathname}${window.location.search}#${sectionId}`);
+      setPage('home');
+      setTimeout(scrollToTarget, 120);
+    } else {
+      window.history.replaceState(null, '', `#${sectionId}`);
+      scrollToTarget();
+    }
+  }, []);
+
   return (
-    <>
-      <WebsitePreloader />
-      <Layout>
-      <Hero />
-      <PastHackathonIntro />
-      <Suspense fallback={<SectionPlaceholder id="experience" minHeightClass="min-h-[640px]" />}>
-        <ExperienceSection />
-      </Suspense>
-      <Suspense fallback={<SectionPlaceholder minHeightClass="min-h-[640px]" />}>
-        <StatsSection />
-      </Suspense>
-      <Suspense fallback={<SectionPlaceholder id="winners" minHeightClass="min-h-[900px]" />}>
-        <WinnersSection />
-      </Suspense>
-      <Suspense fallback={<SectionPlaceholder id="gallery" minHeightClass="min-h-[1200px]" />}>
-        <GallerySection />
-      </Suspense>
-      <Suspense fallback={<SectionPlaceholder id="sponsors" minHeightClass="min-h-[720px]" />}>
-        <SponsorsSection />
-      </Suspense>
-      <Suspense fallback={<SectionPlaceholder id="testimonials" minHeightClass="min-h-[480px]" />}>
-        <TestimonialsSection />
-      </Suspense>
-      <Suspense fallback={<SectionPlaceholder minHeightClass="min-h-[540px]" />}>
-        <TimelineSection />
-      </Suspense>
-      <Suspense fallback={<SectionPlaceholder id="next-edition" minHeightClass="min-h-[420px]" />}>
-        <FinalCtaSection />
-      </Suspense>
-      </Layout>
-    </>
+    <Layout
+      currentPage={page}
+      onNavigateHome={navigateHome}
+      onNavigateHomeSection={navigateHomeSection}
+    >
+      <AnimatePresence mode="wait">
+        {page === 'gallery' ? (
+          <motion.div
+            key="page-gallery"
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            transition={
+              shouldReduceMotion ? { duration: 0 } : { duration: 0.26, ease: EASE_OUT }
+            }
+          >
+            <Suspense fallback={<SectionFallback minHeightClass="min-h-[80vh]" />}>
+              <GalleryPage onBackHome={navigateHome} />
+            </Suspense>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="page-home"
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0 }}
+            transition={
+              shouldReduceMotion ? { duration: 0 } : { duration: 0.22, ease: EASE_OUT }
+            }
+          >
+            <Hero onOpenGallery={openGalleryPage} />
+            <JourneySection />
+            <Suspense fallback={<SectionFallback id="experience" minHeightClass="min-h-[520px]" />}>
+              <ExperienceSection />
+            </Suspense>
+            <Suspense fallback={<SectionFallback id="stats" minHeightClass="min-h-[480px]" />}>
+              <StatsSection />
+            </Suspense>
+            <Suspense fallback={<SectionFallback id="gallery" minHeightClass="min-h-[760px]" />}>
+              <GallerySection onOpenGallery={openGalleryPage} />
+            </Suspense>
+            <Suspense fallback={<SectionFallback id="sponsors" minHeightClass="min-h-[540px]" />}>
+              <SponsorsSection />
+            </Suspense>
+            <Suspense fallback={<SectionFallback id="testimonials" minHeightClass="min-h-[420px]" />}>
+              <TestimonialsSection />
+            </Suspense>
+            <Suspense fallback={<SectionFallback id="timeline" minHeightClass="min-h-[460px]" />}>
+              <TimelineSection />
+            </Suspense>
+            <Suspense fallback={<SectionFallback id="next-edition" minHeightClass="min-h-[360px]" />}>
+              <FinalCtaSection />
+            </Suspense>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </Layout>
   );
 }
 

@@ -1,100 +1,56 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { Quote } from 'lucide-react';
-import { InteractiveSurface } from './InteractiveSurface';
 
 const EASE_OUT = [0.22, 1, 0.36, 1];
 
 /**
  * TestimonialCard
- * Compact architectural participant voice card with restrained hover highlight,
- * quotation mark detail, verified attribution/placeholder status, and reduced-motion support.
+ * Compact white editorial feedback card with staggered entrance and subtle hover lift.
  */
-export function TestimonialCard({ item, index = 0, className = '' }) {
+export function TestimonialCard({ item, index = 0 }) {
   const shouldReduceMotion = useReducedMotion();
-  const isAccentOrange = item.accent === 'accent';
 
   return (
-    <motion.div
-      initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
+    <motion.blockquote
+      initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
+      viewport={{ once: true, amount: 'some' }}
+      whileHover={shouldReduceMotion ? undefined : { y: -3 }}
       transition={
         shouldReduceMotion
           ? { duration: 0 }
-          : { duration: 0.55, delay: index * 0.07, ease: EASE_OUT }
+          : { duration: 0.42, delay: index * 0.07, ease: EASE_OUT }
       }
-      className={className}
+      className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-surface p-6 transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-[0_14px_30px_-18px_rgba(18,19,22,0.14)]"
     >
-      <InteractiveSurface
-        as="blockquote"
-        tilt={1.6}
-        lift={-2}
-        glowColor={
-          isAccentOrange
-            ? 'rgba(255, 107, 43, 0.11)'
-            : 'rgba(34, 211, 238, 0.11)'
-        }
-        data-cursor="interactive"
-        className={[
-          'group relative flex h-full flex-col justify-between border border-border bg-surface/80 p-5 sm:p-6',
-          'transition-colors duration-300',
-          isAccentOrange
-            ? 'md:hover:border-border-accent md:hover:bg-surface-elevated/90'
-            : 'md:hover:border-border-cyan md:hover:bg-surface-elevated/90',
-        ].join(' ')}
-      >
-        {/* Top quote mark + archive index */}
-        <div className="relative z-10 flex items-center justify-between gap-3">
-          <span
-            aria-hidden="true"
-            className={[
-              'inline-flex h-7 w-7 items-center justify-center border border-border bg-bg/70 transition-colors duration-300',
-              isAccentOrange
-                ? 'text-accent/85 group-hover:border-border-accent'
-                : 'text-cyan/85 group-hover:border-border-cyan',
-            ].join(' ')}
-          >
-            <Quote className="h-3.5 w-3.5" strokeWidth={1.75} />
-          </span>
+      <span
+        aria-hidden="true"
+        className="absolute top-0 right-0 left-0 h-0.5 origin-left scale-x-0 bg-accent transition-transform duration-300 group-hover:scale-x-100"
+      />
 
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-subtle">
-            VOICE // {item.index}
-          </span>
-        </div>
+      <div className="space-y-4">
+        <span
+          aria-hidden="true"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-accent-soft text-accent transition-transform duration-200 group-hover:scale-105"
+        >
+          <Quote className="h-4 w-4" strokeWidth={1.75} />
+        </span>
 
-        {/* Concise 2–3 line quote / placeholder copy */}
-        <p className="relative z-10 my-4 text-sm leading-relaxed text-ink/90 sm:my-5 sm:text-[15px]">
+        <p className="text-sm leading-relaxed text-ink sm:text-[15px]">
           “{item.quote}”
         </p>
+      </div>
 
-        {/* Bottom attribution rail */}
-        <footer className="relative z-10 flex items-end justify-between gap-3 border-t border-border/80 pt-3.5">
-          <div className="min-w-0">
-            <p className="truncate font-display text-sm font-semibold tracking-[-0.01em] text-ink">
-              {item.name}
-            </p>
-            {item.designation ? (
-              <p className="mt-0.5 truncate font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
-                {item.designation}
-              </p>
-            ) : (
-              <p className="mt-0.5 truncate font-mono text-[10px] uppercase tracking-[0.16em] text-ink-subtle">
-                {item.placeholderStatus}
-              </p>
-            )}
-          </div>
-
-          <span
-            aria-hidden="true"
-            className={[
-              'mb-1 h-1.5 w-1.5 shrink-0 rounded-full transition-colors duration-300',
-              isAccentOrange
-                ? 'bg-accent/60 group-hover:bg-accent'
-                : 'bg-cyan/60 group-hover:bg-cyan',
-            ].join(' ')}
-          />
-        </footer>
-      </InteractiveSurface>
-    </motion.div>
+      <footer className="mt-5 flex items-center justify-between gap-3 border-t border-border pt-4">
+        <div>
+          <p className="font-display text-sm font-semibold text-ink">
+            {item.name}
+          </p>
+          <p className="text-xs text-ink-subtle">
+            {item.designation || item.statusLabel}
+          </p>
+        </div>
+      </footer>
+    </motion.blockquote>
   );
 }

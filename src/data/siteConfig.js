@@ -1,16 +1,31 @@
+import technocratsEmblem from '../assets/branding/technocrats-emblem.png';
+import technocratsTitsLogo from '../assets/branding/technocrats-tits-logo.png';
+
 /**
  * Global Site Configuration & Navigation
+ * Clean editorial routes and verified institutional metadata.
  */
 
 export const SITE_META = {
-  brandName: 'TECHNOCRATS',
+  brandName: 'Technocrats',
   eventTitle: 'Technocrats Innovation Challenge 2K27',
   pastEditionTitle: 'Technocrats Innovation Challenge 2K26',
-  archiveLabel: 'DIGITAL ARCHIVE // 2K26 EDITION',
+  archiveLabel: 'TIC 2K26 Archive',
   organization: 'Technocrats Innovation Challenge',
   hostBody: 'Rotaract Club of TIT & Science',
-  shortDescription: '36-hour national-level hackathon.',
-  copyrightText: '© 2026 TECHNOCRATS INNOVATION CHALLENGE',
+  branding: {
+    emblem: technocratsEmblem,
+    emblemWidth: 300,
+    emblemHeight: 359,
+    emblemAlt: 'Technocrats Institute of Technology & Science, Bhopal emblem',
+    instituteLockup: technocratsTitsLogo,
+    instituteLockupWidth: 2192,
+    instituteLockupHeight: 476,
+    instituteLockupAlt: 'Technocrats Institute of Technology & Science, Bhopal logo',
+  },
+  shortDescription:
+    'A 36-hour national-level hackathon hosted at Technocrats Institute of Technology & Science, Bhopal.',
+  copyrightText: '© 2026 Technocrats Innovation Challenge',
   contact: {
     email: 'technocratsinnovationchallenge@gmail.com',
     phoneDisplay: '+91 82529 71466',
@@ -18,22 +33,21 @@ export const SITE_META = {
     location: 'TIT & S Campus, Bhopal, India',
   },
   resources: [
-    { label: 'Rules & Guidelines', status: 'UPCOMING // 2K27' },
-    { label: 'Code of Conduct', status: 'UPCOMING // 2K27' },
-    { label: 'Judging Criteria', status: 'UPCOMING // 2K27' },
-    { label: 'Privacy Policy', status: 'UPCOMING // 2K27' },
+    { label: 'Rules & Guidelines', status: 'Upcoming 2K27' },
+    { label: 'Code of Conduct', status: 'Upcoming 2K27' },
+    { label: 'Judging Criteria', status: 'Upcoming 2K27' },
+    { label: 'Privacy Policy', status: 'Upcoming 2K27' },
   ],
   registration: {
-    navBadge: '2K27 — COMING SOON',
-    ctaLabel: 'COMING SOON',
+    navBadge: '2K27 — Coming Soon',
+    ctaLabel: 'Coming Soon',
     statusNote: '2K27 registration portal is not open yet.',
   },
 };
 
 export const NAV_LINKS = [
-  { id: 'intro', label: 'Past Hackathon', href: '#intro' },
   { id: 'experience', label: 'Experience', href: '#experience' },
-  { id: 'winners', label: 'Winners', href: '#winners' },
+  { id: 'stats', label: 'Impact', href: '#stats' },
   { id: 'sponsors', label: 'Sponsors', href: '#sponsors' },
   { id: 'gallery', label: 'Gallery', href: '#gallery' },
 ];

@@ -1,165 +1,144 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { STATS_DATA } from '../../data/archiveData';
-import {
-  AnimatedText,
-  DataRail,
-  ImpactFunnel,
-  InteractiveSurface,
-  RevealSection,
-  StatCounter,
-  TechnicalLabel,
-} from '../ui';
+import { RevealSection, SectionHeading, StatCounter } from '../ui';
+
+const EASE_OUT = [0.22, 1, 0.36, 1];
+
+const VERIFIED_SCALE_BARS = [
+  {
+    id: 'registered',
+    label: 'Teams Registered',
+    value: '180 Teams',
+    ratio: 1,
+    tone: 'bg-ink/85',
+  },
+  {
+    id: 'shortlisted',
+    label: 'Shortlisted Finalists',
+    value: '50 Teams',
+    ratio: 50 / 180,
+    tone: 'bg-accent',
+  },
+  {
+    id: 'sprint',
+    label: 'Non-Stop Hackathon Sprint',
+    value: '36 Hours',
+    ratio: 36 / 180,
+    tone: 'bg-accent/65',
+  },
+];
 
 /**
- * StatsSection (Section 03 — THE NUMBERS)
- * Editorial data report pairing a monumental primary metric (180 TEAMS REGISTERED),
- * selection funnel visualization (180 -> 50 -> 36H), and structured data rails.
+ * StatsSection
+ * Editorial statistics cards featuring viewport-triggered count-up metrics,
+ * staggered reveal, drawing accent rules, and a verified funnel scale bar.
  */
 export function StatsSection() {
   const shouldReduceMotion = useReducedMotion();
-  const primary = STATS_DATA.primaryMetric;
 
   return (
-    <RevealSection
-      id="stats"
-      className="relative overflow-hidden border-t border-border pt-0 pb-16 sm:pb-24 lg:pb-28"
-    >
-      {/* Continuation from Experience data stream into horizontal measurement rail */}
-      <div aria-hidden="true" className="mx-auto max-w-[90rem] px-4 sm:px-8 lg:px-12">
-        <div className="flex flex-col items-center">
-          <div className="h-10 w-px bg-gradient-to-b from-cyan/60 to-border" />
-          <motion.div
-            initial={shouldReduceMotion ? { scaleX: 1 } : { scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            viewport={{ once: true, amount: 0.4 }}
-            transition={
-              shouldReduceMotion
-                ? { duration: 0 }
-                : { duration: 0.9, ease: [0.22, 1, 0.36, 1] }
-            }
-            className="h-px w-full bg-gradient-to-r from-transparent via-cyan/50 to-transparent"
-          />
+    <RevealSection id="stats" className="border-t border-border py-16 sm:py-20 lg:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionHeading
+          eyebrow={STATS_DATA.eyebrow}
+          title={STATS_DATA.heading}
+          subtitle={STATS_DATA.subtitle}
+        />
+
+        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+          {STATS_DATA.metrics.map((metric, idx) => (
+            <motion.div
+              key={metric.id}
+              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 'some' }}
+              whileHover={shouldReduceMotion ? undefined : { y: -3 }}
+              transition={
+                shouldReduceMotion
+                  ? { duration: 0 }
+                  : { duration: 0.44, delay: idx * 0.06, ease: EASE_OUT }
+              }
+              className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-surface p-6 transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-[0_14px_32px_-18px_rgba(18,19,22,0.16)] sm:p-7"
+            >
+              {metric.accent && (
+                <motion.span
+                  aria-hidden="true"
+                  initial={shouldReduceMotion ? { scaleX: 1 } : { scaleX: 0 }}
+                  whileInView={{ scaleX: 1 }}
+                  viewport={{ once: true, amount: 'some' }}
+                  transition={
+                    shouldReduceMotion
+                      ? { duration: 0 }
+                      : { duration: 0.65, delay: 0.14 + idx * 0.05, ease: EASE_OUT }
+                  }
+                  style={{ transformOrigin: '0% 50%' }}
+                  className="absolute top-0 right-0 left-0 h-0.5 bg-accent will-change-transform"
+                />
+              )}
+
+              <p className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">
+                {metric.label}
+              </p>
+
+              <div className="mt-4 font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">
+                <StatCounter
+                  value={metric.value}
+                  prefix={metric.prefix}
+                  suffix={metric.suffix}
+                  format={metric.format}
+                  accentClass={metric.accent ? 'text-accent' : 'text-ink'}
+                />
+              </div>
+
+              <p className="mt-3 text-sm text-ink-muted">{metric.detail}</p>
+            </motion.div>
+          ))}
         </div>
-      </div>
 
-      {/* Subtle architectural backdrop curves */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-35"
-      >
-        <svg
-          className="h-full w-full"
-          preserveAspectRatio="none"
-          viewBox="0 0 1200 500"
-          fill="none"
+        {/* Verified selection & sprint funnel visualization */}
+        <motion.div
+          initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 'some' }}
+          transition={
+            shouldReduceMotion ? { duration: 0 } : { duration: 0.5, delay: 0.12, ease: EASE_OUT }
+          }
+          className="mt-6 rounded-2xl border border-border bg-surface p-6 sm:p-7"
         >
-          <motion.path
-            d="M0 360 C 260 300, 480 390, 740 240 C 930 130, 1080 210, 1200 140"
-            stroke="rgba(34, 211, 238, 0.2)"
-            strokeWidth="1.2"
-            initial={shouldReduceMotion ? { pathLength: 1 } : { pathLength: 0 }}
-            whileInView={{ pathLength: 1 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={
-              shouldReduceMotion
-                ? { duration: 0 }
-                : { duration: 1.4, ease: [0.22, 1, 0.36, 1] }
-            }
-          />
-        </svg>
-      </div>
-
-      <div className="relative z-10 mx-auto max-w-[90rem] px-4 pt-12 sm:px-8 sm:pt-16 lg:px-12">
-        {/* Top Editorial Anchor: Heading + Primary Metric (180 TEAMS REGISTERED) */}
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-6">
-            <TechnicalLabel code={STATS_DATA.index} variant="cyan">
-              {STATS_DATA.kicker}
-            </TechnicalLabel>
-
-            <AnimatedText
-              as="h2"
-              lines={[{ text: STATS_DATA.heading }]}
-              className="mt-5 font-display text-[clamp(2.4rem,8vw,4.75rem)] font-bold uppercase leading-[0.94] tracking-[-0.035em] text-ink"
-            />
-
-            <p className="mt-4 max-w-lg text-sm leading-relaxed text-ink-muted sm:text-base">
-              {STATS_DATA.subtitle}
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">
+              Selection Funnel &amp; Sprint Ratio
+            </p>
+            <p className="text-xs text-ink-muted">
+              Verified 2026 progression: 180 teams registered to 50 campus finalists
             </p>
           </div>
 
-          {/* Primary Anchor Metric */}
-          <InteractiveSurface
-            tilt={2.4}
-            lift={-3}
-            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={
-              shouldReduceMotion
-                ? { duration: 0 }
-                : { duration: 0.7, ease: [0.22, 1, 0.36, 1] }
-            }
-            data-cursor="interactive"
-            className="border border-border-strong bg-surface/75 p-6 sm:p-8 lg:col-span-6"
-          >
-            <span
-              aria-hidden="true"
-              className="absolute top-0 left-0 h-3 w-3 border-t-2 border-l-2 border-cyan"
-            />
-            <span
-              aria-hidden="true"
-              className="absolute right-0 bottom-0 h-3 w-3 border-b-2 border-r-2 border-accent"
-            />
-
-            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-cyan">
-              <span>PRIMARY_METRIC // 01</span>
-              <span className="text-ink-subtle">VERIFIED</span>
-            </div>
-
-            <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
-              <div className="font-display text-6xl font-bold leading-none tracking-[-0.04em] text-ink sm:text-7xl lg:text-8xl">
-                <StatCounter value={primary.value} accentClass="text-cyan" />
+          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
+            {VERIFIED_SCALE_BARS.map((bar, idx) => (
+              <div key={bar.id} className="group">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-xs font-medium text-ink-muted">{bar.label}</span>
+                  <span className="font-display text-sm font-bold text-ink">{bar.value}</span>
+                </div>
+                <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-surface-soft">
+                  <motion.div
+                    initial={shouldReduceMotion ? { scaleX: bar.ratio } : { scaleX: 0 }}
+                    whileInView={{ scaleX: bar.ratio }}
+                    viewport={{ once: true, amount: 'some' }}
+                    transition={
+                      shouldReduceMotion
+                        ? { duration: 0 }
+                        : { duration: 0.72, delay: 0.18 + idx * 0.08, ease: EASE_OUT }
+                    }
+                    style={{ transformOrigin: '0% 50%' }}
+                    className={`h-full w-full rounded-full transition-opacity duration-200 group-hover:opacity-90 will-change-transform ${bar.tone}`}
+                  />
+                </div>
               </div>
-
-              <div className="sm:text-right">
-                <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-ink sm:text-sm">
-                  {primary.label}
-                </p>
-                <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
-                  {primary.detail}
-                </p>
-              </div>
-            </div>
-          </InteractiveSurface>
-        </div>
-
-        {/* Technical Funnel Visualization: 180 -> 50 -> 36H */}
-        <div className="mt-12">
-          <ImpactFunnel funnel={STATS_DATA.funnel} />
-        </div>
-
-        {/* Structured Measurement Data Rails */}
-        <div className="mt-12 space-y-10">
-          <DataRail
-            railLabel="RAIL_01 // PARTICIPATION & PRIZE POOL"
-            metrics={STATS_DATA.communityRail}
-          />
-
-          <DataRail
-            railLabel="RAIL_02 // FORMAT & MENTORSHIP"
-            metrics={STATS_DATA.formatRail}
-          />
-        </div>
-
-        {/* Subtle Closing Impact Strip */}
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-5 font-mono text-[10px] uppercase tracking-[0.2em] text-ink-subtle">
-          <span className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-cyan" aria-hidden="true" />
-            {STATS_DATA.closingStatement}
-          </span>
-          <span>03—05 APRIL 2026</span>
-        </div>
+            ))}
+          </div>
+        </motion.div>
       </div>
     </RevealSection>
   );

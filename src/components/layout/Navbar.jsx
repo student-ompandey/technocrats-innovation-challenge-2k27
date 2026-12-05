@@ -1,38 +1,36 @@
-import { useEffect, useRef, useState } from 'react';
-import {
-  AnimatePresence,
-  motion,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-} from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { NAV_LINKS, SITE_META } from '../../data/siteConfig';
 
 /**
  * Navbar
- * Minimal floating navigation bar with scroll solidity transitions,
- * live active-section tracking, and mobile drawer menu.
+ * Lightweight sticky warm-ivory navigation with layoutId active pill indicator,
+ * smooth mobile drawer transitions, and crisp press feedback.
  */
-export function Navbar() {
-  const { scrollY } = useScroll();
+export function Navbar({
+  currentPage = 'home',
+  onNavigateHomeSection,
+  onNavigateHome,
+}) {
   const shouldReduceMotion = useReducedMotion();
-  const scrolledRef = useRef(false);
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('intro');
+  const [activeSection, setActiveSection] = useState('experience');
 
-  useMotionValueEvent(scrollY, 'change', (latest) => {
-    const next = latest > 40;
-    if (next !== scrolledRef.current) {
-      scrolledRef.current = next;
-      setScrolled(next);
-    }
-  });
-
-  // Track currently visible section for active nav indicator (supports lazy-mounted sections)
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined') return undefined;
+    const onScroll = () => {
+      const next = window.scrollY > 16;
+      setScrolled((prev) => (prev === next ? prev : next));
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || currentPage !== 'home') return undefined;
     const sectionIds = NAV_LINKS.map((l) => l.id);
     const observed = new Set();
 
@@ -43,7 +41,7 @@ export function Navbar() {
           setActiveSection(visible.target.id);
         }
       },
-      { rootMargin: '-35% 0px -50% 0px', threshold: 0.05 }
+      { rootMargin: '-30% 0px -55% 0px', threshold: 0.05 }
     );
 
     const observeAll = () => {
@@ -57,7 +55,6 @@ export function Navbar() {
     };
 
     observeAll();
-
     const mainEl = document.querySelector('main');
     const mutationObserver = mainEl
       ? new MutationObserver(() => observeAll())
@@ -70,141 +67,162 @@ export function Navbar() {
       observer.disconnect();
       mutationObserver?.disconnect();
     };
-  }, []);
+  }, [currentPage]);
+
+  const handleLinkClick = (e, id) => {
+    e.preventDefault();
+    setMobileOpen(false);
+    onNavigateHomeSection?.(id);
+  };
+
+  const handleBrandClick = (e) => {
+    e.preventDefault();
+    setMobileOpen(false);
+    onNavigateHome?.();
+  };
 
   return (
-    <>
-      <motion.header
-        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={
-          shouldReduceMotion
-            ? { duration: 0 }
-            : { duration: 0.6, ease: [0.22, 1, 0.36, 1] }
-        }
-        className="fixed top-3 right-0 left-0 z-50 px-3 sm:top-4 sm:px-6 lg:px-8"
-      >
-        <div
-          className={[
-            'mx-auto flex h-13 max-w-6xl items-center justify-between rounded-full border px-4 transition-all duration-500 sm:px-6',
-            scrolled
-              ? 'border-border-strong bg-bg/95 shadow-[0_12px_40px_rgba(0,0,0,0.7)] md:bg-bg/90 md:backdrop-blur-xl'
-              : 'border-white/[0.08] bg-surface/90 md:bg-surface/55 md:backdrop-blur-md',
-          ].join(' ')}
+    <header
+      className={[
+        'sticky top-0 z-40 w-full transition-[background-color,border-color,box-shadow] duration-200',
+        scrolled
+          ? 'border-b border-border bg-bg/92 backdrop-blur-md shadow-[0_4px_20px_-12px_rgba(18,19,22,0.08)]'
+          : 'border-b border-transparent bg-bg/85 backdrop-blur-sm',
+      ].join(' ')}
+    >
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        {/* Technocrats Brand */}
+        <motion.a
+          href="#/"
+          onClick={handleBrandClick}
+          whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+          className="group flex items-center gap-2.5 rounded-lg text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
         >
-          {/* Brand */}
-          <a
-            href="#hero"
-            className="group flex items-center gap-2.5 focus-visible:outline-none"
-          >
-            <span
-              aria-hidden="true"
-              className="h-2 w-2 rounded-full bg-accent transition-transform duration-300 group-hover:scale-125"
-            />
-            <span className="font-display text-xs font-semibold uppercase tracking-[0.18em] text-ink sm:text-sm">
+          <img
+            src={SITE_META.branding.emblem}
+            alt={SITE_META.branding.emblemAlt}
+            width={SITE_META.branding.emblemWidth}
+            height={SITE_META.branding.emblemHeight}
+            decoding="sync"
+            className="h-9 w-auto shrink-0 object-contain transition-transform duration-200 group-hover:scale-105 sm:h-10"
+          />
+          <div className="flex flex-col leading-none">
+            <span className="font-display text-sm font-bold tracking-tight text-ink sm:text-base">
               {SITE_META.brandName}
             </span>
-          </a>
-
-          {/* Desktop Navigation with active indicator */}
-          <nav aria-label="Primary" className="hidden lg:flex items-center gap-7">
-            {NAV_LINKS.map((link) => {
-              const isActive = activeSection === link.id;
-              return (
-                <a
-                  key={link.id}
-                  href={link.href}
-                  className={[
-                    'group relative py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] transition-all duration-250 ease-out hover:-translate-y-0.5',
-                    isActive ? 'text-cyan' : 'text-ink-muted hover:text-ink',
-                  ].join(' ')}
-                >
-                  <span>{link.label}</span>
-                  {isActive ? (
-                    <motion.span
-                      layoutId="nav-active-underline"
-                      transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-                      className="absolute right-0 bottom-0 left-0 h-px bg-cyan"
-                    />
-                  ) : (
-                    <span
-                      aria-hidden="true"
-                      className="absolute bottom-0 left-0 h-px w-0 bg-cyan/70 transition-all duration-300 group-hover:w-full"
-                    />
-                  )}
-                </a>
-              );
-            })}
-          </nav>
-
-          {/* Right status badge & mobile menu toggle */}
-          <div className="flex items-center gap-2.5">
-            <span
-              title={SITE_META.registration.statusNote}
-              className="hidden sm:inline-flex items-center gap-2 rounded-full border border-border-cyan bg-cyan/10 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-cyan"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-              {SITE_META.registration.navBadge}
+            <span className="text-[11px] font-medium text-ink-subtle">
+              Innovation Challenge
             </span>
-
-            <button
-              type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
-              aria-expanded={mobileOpen}
-              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-ink-muted transition-all duration-200 hover:border-cyan hover:text-ink active:scale-95 lg:hidden"
-            >
-              {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-            </button>
           </div>
-        </div>
-      </motion.header>
+        </motion.a>
 
-      {/* Mobile Animated Navigation Drawer */}
+        {/* Desktop Nav with sliding layoutId pill */}
+        <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+          {NAV_LINKS.map((link) => {
+            const isActive =
+              currentPage === 'gallery'
+                ? link.id === 'gallery'
+                : activeSection === link.id;
+            return (
+              <a
+                key={link.id}
+                href={link.href}
+                onClick={(e) => handleLinkClick(e, link.id)}
+                className={[
+                  'relative rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors duration-200',
+                  isActive ? 'text-ink' : 'text-ink-muted hover:text-ink',
+                ].join(' ')}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="navbar-active-pill"
+                    transition={
+                      shouldReduceMotion
+                        ? { duration: 0 }
+                        : { type: 'spring', stiffness: 360, damping: 30 }
+                    }
+                    className="absolute inset-0 rounded-full bg-surface-soft"
+                  />
+                )}
+                <span className="relative z-10">{link.label}</span>
+              </a>
+            );
+          })}
+        </nav>
+
+        {/* Right Pill CTA & Mobile Menu Toggle */}
+        <div className="flex items-center gap-2.5">
+          <span
+            title={SITE_META.registration.statusNote}
+            className="hidden sm:inline-flex items-center gap-2 rounded-full border border-border-strong bg-surface px-3.5 py-1.5 text-xs font-medium text-ink shadow-[0_1px_2px_rgba(18,19,22,0.04)]"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+            {SITE_META.registration.navBadge}
+          </span>
+
+          <motion.button
+            type="button"
+            whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface text-ink transition-colors hover:bg-surface-soft md:hidden"
+          >
+            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          </motion.button>
+        </div>
+      </div>
+
+      {/* Mobile Navigation Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
-            transition={{ duration: 0.25, ease: 'easeOut' }}
-            className="fixed inset-x-3 top-20 z-40 rounded-2xl border border-border-strong bg-surface/98 p-5 shadow-2xl md:backdrop-blur-xl lg:hidden"
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden border-t border-border bg-surface shadow-lg md:hidden"
           >
-            <nav aria-label="Mobile Navigation" className="flex flex-col gap-1">
+            <nav aria-label="Mobile Navigation" className="flex flex-col gap-1 px-4 py-4">
               {NAV_LINKS.map((link, idx) => {
-                const isActive = activeSection === link.id;
+                const isActive =
+                  currentPage === 'gallery'
+                    ? link.id === 'gallery'
+                    : activeSection === link.id;
                 return (
                   <motion.a
                     key={link.id}
                     href={link.href}
-                    onClick={() => setMobileOpen(false)}
+                    onClick={(e) => handleLinkClick(e, link.id)}
                     initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, x: -8 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: idx * 0.04, duration: 0.2 }}
+                    transition={
+                      shouldReduceMotion
+                        ? { duration: 0 }
+                        : { duration: 0.2, delay: idx * 0.04 }
+                    }
                     className={[
-                      'flex items-center justify-between border-b border-border/60 py-3 font-mono text-xs uppercase tracking-[0.18em] transition-colors',
-                      isActive ? 'text-cyan' : 'text-ink-muted hover:text-cyan',
+                      'rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors',
+                      isActive
+                        ? 'bg-surface-soft text-accent'
+                        : 'text-ink-muted hover:bg-surface-soft/70 hover:text-ink',
                     ].join(' ')}
                   >
-                    <span>{link.label}</span>
-                    <span className="text-[10px] text-ink-subtle">0{idx + 1}</span>
+                    {link.label}
                   </motion.a>
                 );
               })}
-            </nav>
 
-            <div className="mt-4 flex items-center justify-between pt-2">
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
-                NEXT EDITION
-              </span>
-              <span className="inline-flex items-center gap-2 rounded-full border border-border-cyan bg-cyan/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-cyan">
-                <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-                {SITE_META.registration.navBadge}
-              </span>
-            </div>
+              <div className="mt-2 border-t border-border pt-3">
+                <span className="inline-flex items-center gap-2 rounded-full border border-border bg-bg px-3.5 py-1.5 text-xs font-medium text-ink">
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+                  {SITE_META.registration.navBadge}
+                </span>
+              </div>
+            </nav>
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </header>
   );
 }

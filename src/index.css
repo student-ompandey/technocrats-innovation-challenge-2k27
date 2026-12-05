@@ -1,47 +1,33 @@
 @import "tailwindcss";
 
 @theme {
-  /* Core Near-Black Palette */
-  --color-bg: #050505;
-  --color-surface: #08090b;
-  --color-surface-elevated: #0f1117;
+  /* Warm Ivory Editorial Palette */
+  --color-bg: #fbf9f5;
+  --color-surface: #ffffff;
+  --color-surface-soft: #f3efe6;
 
-  /* Typography Ink */
-  --color-ink: #f4f1ea;
-  --color-ink-muted: #8b8d98;
-  --color-ink-subtle: #555866;
+  /* Editorial Ink */
+  --color-ink: #141518;
+  --color-ink-muted: #525560;
+  --color-ink-subtle: #787c88;
 
-  /* Controlled Futuristic Accents */
-  --color-cyan: #22d3ee;
-  --color-cyan-bright: #67e8f9;
-  --color-cyan-dim: rgba(34, 211, 238, 0.12);
+  /* Restrained Technocrats Accent */
+  --color-accent: #e85a1b;
+  --color-accent-hover: #cf4b10;
+  --color-accent-soft: rgba(232, 90, 27, 0.09);
 
-  --color-violet: #8b5cf6;
-  --color-violet-bright: #a78bfa;
-  --color-violet-dim: rgba(139, 92, 246, 0.12);
+  /* Clean Hairline Borders */
+  --color-border: #e7e1d5;
+  --color-border-strong: #d4cdbe;
 
-  /* Technocrats Brand Accent (used selectively) */
-  --color-accent: #ff6b2b;
-  --color-accent-bright: #ff8652;
-  --color-accent-dim: rgba(255, 107, 43, 0.12);
-
-  /* Borders */
-  --color-border: rgba(255, 255, 255, 0.08);
-  --color-border-strong: rgba(255, 255, 255, 0.16);
-  --color-border-cyan: rgba(34, 211, 238, 0.35);
-  --color-border-violet: rgba(139, 92, 246, 0.35);
-  --color-border-accent: rgba(255, 107, 43, 0.38);
-
-  /* Font Families */
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  /* Modern Geometric Sans & Editorial Display */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 :root {
-  color-scheme: dark;
-  --grid-size: 72px;
-  --grid-line: rgba(255, 255, 255, 0.032);
+  color-scheme: light;
 }
 
 @layer base {
@@ -50,6 +36,7 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
   }
 
   body {
@@ -65,12 +52,11 @@
   h4,
   .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.028em;
+    letter-spacing: -0.025em;
   }
 
-  /* Refined slim scrollbar */
   ::-webkit-scrollbar {
-    width: 6px;
+    width: 8px;
   }
 
   ::-webkit-scrollbar-track {
@@ -78,148 +64,18 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.14);
+    background: #d5cebf;
     border-radius: 999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: var(--color-cyan);
-  }
-}
-
-/* Faint Architectural Grid */
-.bg-arch-grid {
-  background-image:
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: var(--grid-size) var(--grid-size);
-}
-
-@keyframes arch-grid-drift {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-72px, -72px, 0);
-  }
-}
-
-@media (min-width: 768px) and (pointer: fine) {
-  .animate-arch-grid {
-    animation: arch-grid-drift 42s linear infinite;
-    will-change: transform;
-  }
-}
-
-/* Keep legacy class alias just in case */
-.bg-terminal-grid {
-  background-image:
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: var(--grid-size) var(--grid-size);
-}
-
-/* Subtle horizontal scrollbar hide for draggable tracks */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-/* Consistent Hover Shine, Cursor Border Shimmer & Touch Tap Feedback */
-.interactive-surface {
-  --mx: 50%;
-  --my: 50%;
-  transform-style: preserve-3d;
-  transition:
-    box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 280ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.interactive-surface-glow,
-.interactive-surface-border,
-.interactive-surface-shine {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-}
-
-.interactive-surface-glow {
-  background: radial-gradient(
-    280px circle at var(--mx) var(--my),
-    var(--surface-glow, rgba(34, 211, 238, 0.13)),
-    transparent 68%
-  );
-  transition: opacity 260ms ease-out;
-}
-
-.interactive-surface-border {
-  padding: 1px;
-  background: radial-gradient(
-    220px circle at var(--mx) var(--my),
-    rgba(34, 211, 238, 0.65),
-    rgba(139, 92, 246, 0.32) 45%,
-    transparent 72%
-  );
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  transition: opacity 280ms ease-out;
-}
-
-.interactive-surface-shine {
-  background: linear-gradient(
-    115deg,
-    transparent 24%,
-    rgba(255, 255, 255, 0.075) 50%,
-    transparent 76%
-  );
-  transform: translateX(-115%);
-  transition:
-    transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 220ms ease-out;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .interactive-surface:hover {
-    box-shadow:
-      0 18px 40px -16px rgba(0, 0, 0, 0.85),
-      0 0 26px -8px rgba(34, 211, 238, 0.18);
-  }
-
-  .interactive-surface:hover .interactive-surface-glow,
-  .interactive-surface:hover .interactive-surface-border {
-    opacity: 1;
-  }
-
-  .interactive-surface:hover .interactive-surface-shine {
-    opacity: 1;
-    transform: translateX(115%);
-  }
-}
-
-@media (hover: none), (pointer: coarse) {
-  .interactive-surface:active {
-    transform: scale(0.988);
-    transition: transform 150ms ease-out;
+    background: #b5ad9c;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  .interactive-surface-shine,
-  .interactive-surface-glow,
-  .interactive-surface-border {
-    display: none;
   }
 
   *,

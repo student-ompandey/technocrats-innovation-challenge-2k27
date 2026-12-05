@@ -3,80 +3,90 @@ import { NAV_LINKS, SITE_META } from '../../data/siteConfig';
 
 /**
  * Footer
- * Compact 4-column architectural archive footer:
- * About -> Navigation -> Resources (verified non-route status) -> Contact.
+ * Clean editorial 4-column light footer matching the warm ivory visual system.
  */
-export function Footer() {
+export function Footer({ onNavigateHomeSection }) {
   const { contact, resources } = SITE_META;
 
   return (
     <footer
       id="site-footer"
-      className="relative z-10 overflow-x-clip border-t border-border bg-bg/95"
+      className="border-t border-border bg-surface text-ink"
     >
-      <div className="mx-auto max-w-[90rem] px-4 py-12 sm:px-8 sm:py-14 lg:px-12">
-        {/* 4-Column Main Grid */}
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-12 lg:gap-10">
           {/* Column 1 — ABOUT */}
-          <div className="space-y-3.5 lg:col-span-3">
-            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-cyan">
-              ABOUT
-            </p>
-            <div className="flex items-center gap-2.5">
-              <span
-                aria-hidden="true"
-                className="h-2 w-2 shrink-0 rounded-full bg-accent"
+          <div className="space-y-3 lg:col-span-4">
+            <div className="flex items-center gap-3">
+              <img
+                src={SITE_META.branding.emblem}
+                alt={SITE_META.branding.emblemAlt}
+                width={SITE_META.branding.emblemWidth}
+                height={SITE_META.branding.emblemHeight}
+                loading="lazy"
+                decoding="async"
+                className="h-9 w-auto shrink-0 object-contain"
               />
-              <h2 className="font-display text-base font-semibold uppercase tracking-[0.12em] text-ink">
+              <h2 className="font-display text-base font-bold tracking-tight text-ink">
                 {SITE_META.organization}
               </h2>
             </div>
             <p className="max-w-sm text-sm leading-relaxed text-ink-muted">
               {SITE_META.shortDescription}
             </p>
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink/85">
-              {SITE_META.hostBody}
+            <p className="text-xs font-medium text-ink-subtle">
+              Organized by {SITE_META.hostBody}
             </p>
+            <div className="pt-2">
+              <img
+                src={SITE_META.branding.instituteLockup}
+                alt={SITE_META.branding.instituteLockupAlt}
+                width={SITE_META.branding.instituteLockupWidth}
+                height={SITE_META.branding.instituteLockupHeight}
+                loading="lazy"
+                decoding="async"
+                className="h-9 w-auto max-w-[235px] object-contain opacity-95 transition-opacity duration-200 hover:opacity-100"
+              />
+            </div>
           </div>
 
           {/* Column 2 — NAVIGATION */}
-          <div className="space-y-3.5 lg:col-span-2">
-            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-cyan">
-              NAVIGATION
-            </p>
-            <nav
-              aria-label="Footer Navigation"
-              className="flex flex-col items-start gap-2.5"
-            >
+          <div className="space-y-3 lg:col-span-2">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-ink">
+              Navigation
+            </h3>
+            <nav aria-label="Footer Navigation" className="flex flex-col gap-2">
               {NAV_LINKS.map((link) => (
                 <a
                   key={link.id}
                   href={link.href}
-                  className="group relative inline-flex items-center font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted transition-colors duration-250 hover:text-cyan"
+                  onClick={(e) => {
+                    if (onNavigateHomeSection) {
+                      e.preventDefault();
+                      onNavigateHomeSection(link.id);
+                    }
+                  }}
+                  className="text-sm text-ink-muted transition-colors hover:text-accent"
                 >
-                  <span>{link.label}</span>
-                  <span
-                    aria-hidden="true"
-                    className="absolute -bottom-0.5 left-0 h-px w-0 bg-cyan transition-all duration-300 group-hover:w-full"
-                  />
+                  {link.label}
                 </a>
               ))}
             </nav>
           </div>
 
-          {/* Column 3 — RESOURCES (no fake routes; upcoming documentation notice) */}
-          <div className="space-y-3.5 lg:col-span-3">
-            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-cyan">
-              RESOURCES
-            </p>
-            <ul className="space-y-2.5">
+          {/* Column 3 — RESOURCES (no fake routes) */}
+          <div className="space-y-3 lg:col-span-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-ink">
+              Resources
+            </h3>
+            <ul className="space-y-2">
               {resources.map((item) => (
                 <li
                   key={item.label}
-                  className="flex items-center justify-between gap-3 border-b border-border/50 pb-2 text-xs text-ink-muted last:border-b-0 last:pb-0"
+                  className="flex items-center justify-between gap-3 text-sm text-ink-muted"
                 >
                   <span>{item.label}</span>
-                  <span className="shrink-0 font-mono text-[9px] uppercase tracking-[0.16em] text-ink-subtle">
+                  <span className="rounded-full bg-surface-soft px-2 py-0.5 text-[11px] font-medium text-ink-subtle">
                     {item.status}
                   </span>
                 </li>
@@ -85,40 +95,36 @@ export function Footer() {
           </div>
 
           {/* Column 4 — CONTACT */}
-          <div className="space-y-3.5 lg:col-span-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-cyan">
-              CONTACT
-            </p>
+          <div className="space-y-3 lg:col-span-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-ink">
+              Contact
+            </h3>
             <ul className="space-y-3 text-sm text-ink-muted">
               <li>
                 <a
                   href={`mailto:${contact.email}`}
-                  className="group inline-flex max-w-full items-start gap-2.5 transition-colors duration-250 hover:text-cyan"
+                  className="inline-flex items-start gap-2.5 transition-colors hover:text-accent"
                 >
                   <Mail
-                    className="mt-0.5 h-4 w-4 shrink-0 text-cyan/80 transition-colors group-hover:text-cyan"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-accent"
                     strokeWidth={1.75}
                     aria-hidden="true"
                   />
-                  <span className="font-mono text-[11px] leading-relaxed break-words sm:text-xs">
-                    {contact.email}
-                  </span>
+                  <span className="break-words">{contact.email}</span>
                 </a>
               </li>
 
               <li>
                 <a
                   href={contact.phoneHref}
-                  className="group inline-flex items-center gap-2.5 transition-colors duration-250 hover:text-cyan"
+                  className="inline-flex items-center gap-2.5 transition-colors hover:text-accent"
                 >
                   <Phone
-                    className="h-4 w-4 shrink-0 text-accent/85 transition-colors group-hover:text-accent"
+                    className="h-4 w-4 shrink-0 text-accent"
                     strokeWidth={1.75}
                     aria-hidden="true"
                   />
-                  <span className="font-mono text-xs tracking-[0.06em]">
-                    {contact.phoneDisplay}
-                  </span>
+                  <span>{contact.phoneDisplay}</span>
                 </a>
               </li>
 
@@ -128,23 +134,20 @@ export function Footer() {
                   strokeWidth={1.75}
                   aria-hidden="true"
                 />
-                <span className="text-xs leading-relaxed text-ink-muted">
-                  {contact.location}
-                </span>
+                <span>{contact.location}</span>
               </li>
             </ul>
           </div>
         </div>
 
-        {/* Bottom Legal & Archive Bar */}
-        <div className="mt-10 flex flex-col gap-3 border-t border-border/80 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-subtle">
-            {SITE_META.copyrightText}
-          </p>
-
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-[0.18em]">
-            <span className="text-ink-muted">{SITE_META.archiveLabel}</span>
-            <span className="text-cyan">{SITE_META.registration.navBadge}</span>
+        {/* Bottom Bar */}
+        <div className="mt-10 flex flex-col gap-3 border-t border-border pt-6 text-xs text-ink-subtle sm:flex-row sm:items-center sm:justify-between">
+          <p>{SITE_META.copyrightText}</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <span>{SITE_META.archiveLabel}</span>
+            <span className="font-medium text-accent">
+              {SITE_META.registration.navBadge}
+            </span>
           </div>
         </div>
       </div>

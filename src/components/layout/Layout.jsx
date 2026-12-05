@@ -1,24 +1,31 @@
-import { BackgroundSystem, CustomCursor, ScrollProgress } from '../ui';
+import { SectionIndicator } from '../ui';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 
 /**
  * Layout
- * Root application shell unifying the atmospheric background system,
- * top scroll progress hairline, custom desktop cursor, floating navbar, and footer.
+ * Clean warm ivory editorial application shell with sticky top navbar,
+ * native browser cursor, quiet desktop section rail, and compact footer.
  */
-export function Layout({ children }) {
+export function Layout({
+  children,
+  currentPage = 'home',
+  onNavigateHomeSection,
+  onNavigateHome,
+}) {
   return (
-    <div className="relative min-h-screen bg-bg text-ink">
-      <BackgroundSystem />
-      <ScrollProgress />
-      <CustomCursor />
-
-      <div className="relative z-10 flex min-h-screen flex-col">
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
-      </div>
+    <div className="flex min-h-screen flex-col bg-bg text-ink">
+      <Navbar
+        currentPage={currentPage}
+        onNavigateHomeSection={onNavigateHomeSection}
+        onNavigateHome={onNavigateHome}
+      />
+      <SectionIndicator
+        currentPage={currentPage}
+        onSelectSection={onNavigateHomeSection}
+      />
+      <main className="flex-1">{children}</main>
+      <Footer onNavigateHomeSection={onNavigateHomeSection} />
     </div>
   );
 }

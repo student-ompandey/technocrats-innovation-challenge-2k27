@@ -14,7 +14,7 @@ export function StatCounter({
   suffix = '',
   format = 'default',
   className = '',
-  accentClass = 'text-cyan',
+  accentClass = 'text-accent',
 }) {
   const ref = useRef(null);
   const hasAnimatedRef = useRef(false);

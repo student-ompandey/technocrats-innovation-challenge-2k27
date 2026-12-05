@@ -1,65 +1,45 @@
 /**
- * Participant Voices / Testimonials Data (Section 07 — PARTICIPANT VOICES)
- * Strictly retains clearly marked placeholder slots until verified student reviews
- * and participant details from TIC 2K26 are provided.
+ * Participant Voices / Testimonials Data
+ * Retains clearly marked placeholders until verified student feedback is published.
  */
 
 export const TESTIMONIALS_ARCHIVE = {
-  index: '07',
-  kicker: 'PARTICIPANT VOICES',
-  headingLines: ['VOICES FROM', 'THE BUILD.'],
+  eyebrow: 'Participant Voices',
+  heading: 'Reflections from the build.',
   subtitle:
-    'Participant reflections reserved until verified TIC 2K26 reviews are published.',
+    'Verified student feedback and participant perspectives will appear here once published.',
   items: [
     {
       id: 'voice-01',
-      index: '01',
-      name: 'PARTICIPANT // SLOT 01',
+      name: 'Participant Slot 01',
       designation: null,
-      placeholderStatus: 'VERIFIED REVIEW // RESERVED',
+      statusLabel: 'Verified Review Reserved',
       quote:
-        'Verified student feedback from the 36-hour sprint will appear here once official TIC 2K26 reflections are published.',
-      accent: 'cyan',
+        'Student reflections from the 36-hour hackathon will be added here once verified participant feedback is supplied.',
     },
     {
       id: 'voice-02',
-      index: '02',
-      name: 'PARTICIPANT // SLOT 02',
+      name: 'Participant Slot 02',
       designation: null,
-      placeholderStatus: 'VERIFIED REVIEW // RESERVED',
+      statusLabel: 'Verified Review Reserved',
       quote:
-        'Builder perspective on ideation, teamwork, and rapid prototyping is reserved pending official participant confirmation.',
-      accent: 'cyan',
+        'Builder perspectives on teamwork, rapid engineering, and mentorship remain reserved pending official publication.',
     },
     {
       id: 'voice-03',
-      index: '03',
-      name: 'PARTICIPANT // SLOT 03',
+      name: 'Participant Slot 03',
       designation: null,
-      placeholderStatus: 'VERIFIED REVIEW // RESERVED',
+      statusLabel: 'Verified Review Reserved',
       quote:
-        'Team reflection on building under hackathon constraints will populate this slot once supplied by the organizers.',
-      accent: 'accent',
+        'Participant insights on prototyping and live jury evaluation will populate this slot once curated by the team.',
     },
     {
       id: 'voice-04',
-      index: '04',
-      name: 'PARTICIPANT // SLOT 04',
+      name: 'Participant Slot 04',
       designation: null,
-      placeholderStatus: 'VERIFIED REVIEW // RESERVED',
+      statusLabel: 'Verified Review Reserved',
       quote:
-        'Participant insights on live prototype evaluation and mentorship sessions remain reserved for verified archive notes.',
-      accent: 'cyan',
-    },
-    {
-      id: 'voice-05',
-      index: '05',
-      name: 'PARTICIPANT // SLOT 05',
-      designation: null,
-      placeholderStatus: 'VERIFIED REVIEW // RESERVED',
-      quote:
-        'Closing reflection from TIC 2K26 participants will be added here once verified student quotes are available.',
-      accent: 'accent',
+        'Closing reflections from Technocrats Innovation Challenge 2K26 attendees will appear here once verified.',
     },
   ],
 };

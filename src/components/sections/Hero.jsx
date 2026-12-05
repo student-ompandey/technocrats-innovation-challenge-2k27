@@ -1,284 +1,309 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   motion,
-  useInView,
+  useMotionValue,
   useReducedMotion,
   useScroll,
+  useSpring,
   useTransform,
 } from 'framer-motion';
-import { ArrowDown } from 'lucide-react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { HERO_DATA } from '../../data/heroData';
-import { MagneticButton, TechNetwork } from '../ui';
 
-const EASE_CINEMATIC = [0.22, 1, 0.36, 1];
+const EASE_OUT = [0.22, 1, 0.36, 1];
+const HEADLINE_LINES = ['TECHNOCRATS', 'INNOVATION', 'CHALLENGE.'];
+
+function DesktopHeroParallax({ targetRef, children }) {
+  const { scrollYProgress } = useScroll({
+    target: targetRef,
+    offset: ['start start', 'end start'],
+  });
+  const y = useTransform(scrollYProgress, [0, 1], [0, 20]);
+  return (
+    <motion.div style={{ y }} className="will-change-transform">
+      {children}
+    </motion.div>
+  );
+}
 
 /**
  * Hero
- * Asymmetric editorial opening combining staggered display typography,
- * multi-speed scroll parallax, and the interactive TechNetwork visual system.
+ * Warm-ivory editorial opening featuring masked typography reveal, staggered metadata/CTAs,
+ * full-resolution original event photograph (1920x1080), subtle pointer-based image parallax,
+ * and a refined floating event context badge.
  */
-export function Hero() {
+export function Hero({ onOpenGallery }) {
   const sectionRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
-  const isInView = useInView(sectionRef, { amount: 0.05 });
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : false
+  );
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end start'],
-  });
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
-  // Differential scroll speeds across background grid, typography, and TechNetwork
-  const bgGridScrollY = useTransform(scrollYProgress, [0, 1], [0, 22]);
-  const textScrollY = useTransform(scrollYProgress, [0, 1], [0, -34]);
-  const textOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.35]);
-  const networkScrollY = useTransform(scrollYProgress, [0, 1], [0, 58]);
-  const networkScale = useTransform(scrollYProgress, [0, 1], [1, 0.97]);
+  // Subtle pointer-based parallax (desktop fine pointer only)
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const springX = useSpring(rawX, { stiffness: 120, damping: 22, mass: 0.5 });
+  const springY = useSpring(rawY, { stiffness: 120, damping: 22, mass: 0.5 });
+  const badgeX = useTransform(springX, (v) => v * -0.75);
+  const badgeY = useTransform(springY, (v) => v * -0.75);
 
-  const timing = (delay = 0, duration = 0.68) =>
-    shouldReduceMotion
-      ? { duration: 0 }
-      : { duration, delay, ease: EASE_CINEMATIC };
+  const handlePhotoPointerMove = (e) => {
+    if (shouldReduceMotion || !isDesktop || e.pointerType === 'touch') return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    rawX.set(nx * 10);
+    rawY.set(ny * 8);
+  };
+
+  const handlePhotoPointerLeave = () => {
+    rawX.set(0);
+    rawY.set(0);
+  };
+
+  const photoCard = (
+    <motion.div
+      onPointerMove={handlePhotoPointerMove}
+      onPointerLeave={handlePhotoPointerLeave}
+      style={shouldReduceMotion || !isDesktop ? undefined : { x: springX, y: springY }}
+      initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={
+        shouldReduceMotion ? { duration: 0 } : { duration: 0.65, delay: 0.14, ease: EASE_OUT }
+      }
+      className="group relative"
+    >
+      <motion.div
+        initial={
+          shouldReduceMotion
+            ? { clipPath: 'inset(0% 0% 0% 0%)' }
+            : { clipPath: 'inset(7% 0% 7% 0%)' }
+        }
+        animate={{ clipPath: 'inset(0% 0% 0% 0%)' }}
+        transition={
+          shouldReduceMotion ? { duration: 0 } : { duration: 0.78, delay: 0.14, ease: EASE_OUT }
+        }
+        className="overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_22px_54px_-24px_rgba(18,19,22,0.18)] transition-shadow duration-300 group-hover:shadow-[0_28px_60px_-24px_rgba(18,19,22,0.24)]"
+      >
+        <div className="aspect-[16/10] w-full overflow-hidden bg-surface-soft">
+          <img
+            src={HERO_DATA.heroImage.src}
+            srcSet={HERO_DATA.heroImage.srcSet}
+            sizes={HERO_DATA.heroImage.sizes}
+            alt={HERO_DATA.heroImage.alt}
+            width={HERO_DATA.heroImage.width}
+            height={HERO_DATA.heroImage.height}
+            loading="eager"
+            fetchPriority="high"
+            decoding="sync"
+            className="h-full w-full object-cover object-[center_35%] transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+          />
+        </div>
+
+        <div className="flex items-center justify-between gap-4 border-t border-border bg-surface px-5 py-3.5 text-xs text-ink-muted">
+          <span className="inline-flex items-center gap-2 font-medium text-ink">
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 rounded-full bg-accent transition-transform duration-300 group-hover:scale-125"
+            />
+            {HERO_DATA.heroImage.caption}
+          </span>
+          <span className="rounded-full bg-surface-soft px-2.5 py-0.5 text-[11px] font-medium text-ink-subtle">
+            {HERO_DATA.comingSoonTag}
+          </span>
+        </div>
+      </motion.div>
+
+      {/* Refined floating event detail pill connected to TIC 2K26 */}
+      <motion.div
+        style={shouldReduceMotion || !isDesktop ? undefined : { x: badgeX, y: badgeY }}
+        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={
+          shouldReduceMotion ? { duration: 0 } : { duration: 0.55, delay: 0.42, ease: EASE_OUT }
+        }
+        className="mt-3 flex items-center gap-3 rounded-xl border border-border bg-surface/95 px-4 py-2.5 shadow-[0_12px_30px_-14px_rgba(18,19,22,0.18)] sm:mt-0 sm:backdrop-blur-sm lg:absolute lg:-bottom-5 lg:-left-5"
+      >
+        <span className="flex h-2.5 w-2.5 shrink-0 items-center justify-center">
+          <span className="h-2 w-2 rounded-full bg-accent" />
+        </span>
+        <div className="leading-tight">
+          <p className="font-display text-xs font-semibold text-ink">
+            {HERO_DATA.heroImage.floatingDetail.title}
+          </p>
+          <p className="text-[11px] text-ink-muted">
+            {HERO_DATA.heroImage.floatingDetail.meta}
+          </p>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
 
   return (
     <section
       id="hero"
       ref={sectionRef}
       aria-labelledby="hero-title"
-      className="relative isolate flex min-h-[100svh] items-center overflow-hidden pt-24 pb-12 sm:pt-28 sm:pb-16 lg:pt-20 lg:pb-14"
+      className="border-b border-border bg-bg pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-20 lg:pb-28"
     >
-      {/* 1. Background grid & soft ambient horizon fade (moves slowest on scroll) */}
-      <motion.div
-        aria-hidden="true"
-        initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={timing(0, 0.9)}
-        style={shouldReduceMotion ? undefined : { y: bgGridScrollY }}
-        className="pointer-events-none absolute inset-0 -z-10 will-change-transform"
-      >
-        <div
-          className="absolute inset-0 opacity-35"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px)',
-            backgroundSize: '64px 64px',
-          }}
-        />
-        <motion.div
-          animate={
-            shouldReduceMotion || !isInView
-              ? { opacity: 0.75 }
-              : { opacity: [0.6, 0.9, 0.6] }
-          }
-          transition={
-            shouldReduceMotion || !isInView
-              ? { duration: 0.3 }
-              : { duration: 10, repeat: Infinity, ease: 'easeInOut' }
-          }
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(ellipse 60% 54% at 74% 48%, rgba(34, 211, 238, 0.1) 0%, rgba(139, 92, 246, 0.06) 44%, transparent 74%)',
-          }}
-        />
-        <div
-          className="absolute inset-x-0 bottom-0 h-32"
-          style={{
-            background: 'linear-gradient(to top, #050505 0%, transparent 100%)',
-          }}
-        />
-      </motion.div>
-
-      <div className="mx-auto grid w-full max-w-[90rem] grid-cols-1 items-center gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:px-12">
-        {/* LEFT: Editorial Typography Column */}
-        <motion.div
-          style={
-            shouldReduceMotion
-              ? undefined
-              : { y: textScrollY, opacity: textOpacity }
-          }
-          className="relative z-10 lg:col-span-7 will-change-transform"
-        >
-          {/* 2. Metadata Label & PAST EDITION • 2K26 Badge */}
-          <div className="flex flex-wrap items-center gap-3 font-mono text-[10px] uppercase tracking-[0.2em] sm:text-[11px]">
-            <motion.span
-              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={timing(0.14, 0.5)}
-              className="flex items-center gap-2 text-ink-muted"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-              {HERO_DATA.topLabel}
-            </motion.span>
-
-            <motion.span
-              aria-hidden="true"
-              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={timing(0.2, 0.4)}
-              className="text-border-strong"
-            >
-              /
-            </motion.span>
-
-            <motion.span
-              initial={
-                shouldReduceMotion
-                  ? { opacity: 1, scale: 1 }
-                  : { opacity: 0, scale: 0.94 }
-              }
-              animate={{ opacity: 1, scale: 1 }}
-              transition={timing(0.22, 0.5)}
-              className="rounded-full border border-border-cyan bg-cyan-dim px-3 py-1 text-[10px] text-cyan"
-            >
-              {HERO_DATA.editionBadge}
-            </motion.span>
-          </div>
-
-          {/* 3 & 4. Word-by-Word Masked Headline + Staggered Editorial Offset */}
-          <div className="relative mt-6 overflow-hidden sm:mt-8">
-            {!shouldReduceMotion && (
-              <motion.span
-                aria-hidden="true"
-                initial={{ x: '-35%', opacity: 0 }}
-                animate={{ x: '115%', opacity: [0, 0.25, 0] }}
-                transition={{
-                  duration: 1.0,
-                  delay: 0.54,
-                  ease: EASE_CINEMATIC,
-                }}
-                className="pointer-events-none absolute inset-y-0 left-0 z-20 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-cyan-bright/25 to-transparent blur-sm"
-              />
-            )}
-
-            <h1
-              id="hero-title"
-              className="font-display text-[clamp(2.15rem,10.2vw,3.85rem)] font-bold uppercase leading-[0.91] tracking-[-0.035em] sm:text-[clamp(3.75rem,8.6vw,5.4rem)] lg:text-[clamp(4.65rem,6.6vw,7.25rem)]"
-            >
-              {HERO_DATA.headlineLines.map((line, index) => {
-                const lineInitial = shouldReduceMotion
-                  ? { opacity: 1, y: 0, x: 0 }
-                  : line.motionType === 'slide'
-                  ? { opacity: 0, y: 28, x: -14 }
-                  : { opacity: 0, y: '100%', x: 0 };
-
-                return (
-                  <span
-                    key={line.id || line.text}
-                    className={[
-                      'block overflow-hidden py-0.5',
-                      line.offsetClass || '',
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                  >
-                    <motion.span
-                      initial={lineInitial}
-                      animate={{ opacity: 1, y: 0, x: 0 }}
-                      transition={timing(0.06 + index * 0.08, 0.52)}
-                      className={[
-                        'block',
-                        line.tone === 'cyan' ? 'text-cyan' : 'text-ink',
-                      ].join(' ')}
-                    >
-                      {line.tone === 'cyan' && !shouldReduceMotion ? (
-                        <span
-                          className="inline-block"
-                          style={{ textShadow: '0 0 18px rgba(34,211,238,0.22)' }}
-                        >
-                          {line.text}
-                        </span>
-                      ) : (
-                        line.text
-                      )}
-                    </motion.span>
-                  </span>
-                );
-              })}
-            </h1>
-          </div>
-
-          {/* 5. Supporting Paragraph */}
-          <motion.p
-            initial={
-              shouldReduceMotion
-                ? { opacity: 1, y: 0 }
-                : { opacity: 0, y: 16 }
-            }
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+        {/* Left Editorial Column */}
+        <div className="space-y-6 lg:col-span-6">
+          <motion.div
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={timing(0.68, 0.62)}
-            className="mt-5 max-w-xl text-sm leading-relaxed text-ink-muted sm:mt-7 sm:text-lg"
+            transition={
+              shouldReduceMotion ? { duration: 0 } : { duration: 0.42, ease: EASE_OUT }
+            }
+          >
+            <span className="inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent-soft px-3.5 py-1 text-xs font-medium text-accent">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />
+              {HERO_DATA.editionBadge}
+            </span>
+          </motion.div>
+
+          <h1
+            id="hero-title"
+            className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl lg:text-[3.5rem] lg:leading-[1.04]"
+          >
+            {HEADLINE_LINES.map((line, idx) => (
+              <span key={line} className="block overflow-hidden py-0.5">
+                <motion.span
+                  initial={
+                    shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: '100%' }
+                  }
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={
+                    shouldReduceMotion
+                      ? { duration: 0 }
+                      : { duration: 0.62, delay: 0.06 + idx * 0.07, ease: EASE_OUT }
+                  }
+                  className="block"
+                >
+                  {line}
+                </motion.span>
+              </span>
+            ))}
+          </h1>
+
+          <motion.p
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={
+              shouldReduceMotion ? { duration: 0 } : { duration: 0.5, delay: 0.24, ease: EASE_OUT }
+            }
+            className="max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg"
           >
             {HERO_DATA.subtitle}
           </motion.p>
 
-          {/* Compact Decorative UI & Verified Event Metadata */}
-          <motion.div
-            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={timing(0.76, 0.5)}
-            className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-subtle sm:text-[11px]"
-          >
-            <span className="text-ink/85">{HERO_DATA.visualMeta.duration}</span>
-            <span aria-hidden="true">/</span>
-            <span>{HERO_DATA.visualMeta.dates}</span>
-            <span aria-hidden="true" className="hidden sm:inline">
-              /
-            </span>
-            <span className="hidden sm:inline text-accent">
-              {HERO_DATA.visualMeta.format}
-            </span>
-          </motion.div>
-
-          {/* 6. CTA + 2K27 Coming Soon Pairing */}
-          <motion.div
-            initial={
-              shouldReduceMotion
-                ? { opacity: 1, y: 0 }
-                : { opacity: 0, y: 16, scale: 0.96 }
-            }
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={
-              shouldReduceMotion
-                ? { duration: 0 }
-                : {
-                    type: 'spring',
-                    stiffness: 200,
-                    damping: 22,
-                    delay: 0.84,
+          <div className="relative py-4 sm:max-w-md">
+            <motion.span
+              aria-hidden="true"
+              initial={shouldReduceMotion ? { scaleX: 1 } : { scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={
+                shouldReduceMotion
+                  ? { duration: 0 }
+                  : { duration: 0.65, delay: 0.28, ease: EASE_OUT }
+              }
+              style={{ transformOrigin: '0% 50%' }}
+              className="absolute top-0 right-0 left-0 h-px bg-border"
+            />
+            <dl className="grid grid-cols-3 gap-4">
+              {HERO_DATA.facts.map((fact, idx) => (
+                <motion.div
+                  key={fact.label}
+                  initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={
+                    shouldReduceMotion
+                      ? { duration: 0 }
+                      : { duration: 0.4, delay: 0.3 + idx * 0.05, ease: EASE_OUT }
                   }
+                >
+                  <dt className="text-[11px] font-medium uppercase tracking-wider text-ink-subtle">
+                    {fact.label}
+                  </dt>
+                  <dd className="mt-1 font-display text-sm font-semibold text-ink sm:text-base">
+                    {fact.value}
+                  </dd>
+                </motion.div>
+              ))}
+            </dl>
+            <motion.span
+              aria-hidden="true"
+              initial={shouldReduceMotion ? { scaleX: 1 } : { scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={
+                shouldReduceMotion
+                  ? { duration: 0 }
+                  : { duration: 0.65, delay: 0.34, ease: EASE_OUT }
+              }
+              style={{ transformOrigin: '0% 50%' }}
+              className="absolute right-0 bottom-0 left-0 h-px bg-border"
+            />
+          </div>
+
+          <motion.div
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={
+              shouldReduceMotion ? { duration: 0 } : { duration: 0.45, delay: 0.38, ease: EASE_OUT }
             }
-            className="mt-8 flex flex-wrap items-center gap-4 sm:mt-9"
+            className="flex flex-wrap items-center gap-3 pt-1"
           >
-            <MagneticButton
-              href={HERO_DATA.ctaHref}
-              variant="cyan"
-              size="lg"
-              icon={ArrowDown}
+            <motion.a
+              href={HERO_DATA.primaryCta.href}
+              whileHover={shouldReduceMotion ? undefined : { y: -2 }}
+              whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+              className="group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-medium text-white shadow-xs transition-colors duration-200 hover:bg-accent-hover hover:shadow-[0_10px_24px_-10px_rgba(232,90,27,0.45)]"
             >
-              {HERO_DATA.ctaLabel}
-            </MagneticButton>
+              <span>{HERO_DATA.primaryCta.label}</span>
+              <ArrowDown
+                className="h-4 w-4 transition-transform duration-200 group-hover:translate-y-0.5"
+                aria-hidden="true"
+              />
+            </motion.a>
 
-            <a
-              href="#next-edition"
-              className="inline-flex items-center gap-2 rounded-full border border-border-strong bg-surface/70 px-4 py-3 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted transition-all duration-300 ease-out md:hover:-translate-y-0.5 md:hover:border-border-accent md:hover:text-ink md:hover:shadow-[0_8px_24px_-8px_rgba(255,107,43,0.22)] active:scale-[0.98] sm:text-[11px]"
+            <motion.a
+              href={HERO_DATA.secondaryCta.href}
+              onClick={(e) => {
+                if (onOpenGallery) {
+                  e.preventDefault();
+                  onOpenGallery();
+                }
+              }}
+              whileHover={shouldReduceMotion ? undefined : { y: -2 }}
+              whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+              className="group inline-flex items-center gap-2 rounded-full border border-border-strong bg-surface px-6 py-3 text-sm font-medium text-ink transition-colors duration-200 hover:border-ink/35 hover:bg-surface-soft"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-              {HERO_DATA.comingSoonTag}
-            </a>
+              <span>{HERO_DATA.secondaryCta.label}</span>
+              <ArrowUpRight
+                className="h-4 w-4 text-ink-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
+                aria-hidden="true"
+              />
+            </motion.a>
           </motion.div>
-        </motion.div>
+        </div>
 
-        {/* 7 & 8. RIGHT: Multi-Layered Technology Network Visual */}
-        <motion.div
-          style={
-            shouldReduceMotion
-              ? undefined
-              : { y: networkScrollY, scale: networkScale }
-          }
-          className="relative z-10 lg:col-span-5 will-change-transform"
-        >
-          <TechNetwork delay={0.36} />
-        </motion.div>
+        {/* Right Photograph Showcase with Pointer & Scroll Depth */}
+        <div className="lg:col-span-6">
+          {isDesktop && !shouldReduceMotion ? (
+            <DesktopHeroParallax targetRef={sectionRef}>{photoCard}</DesktopHeroParallax>
+          ) : (
+            photoCard
+          )}
+        </div>
       </div>
     </section>
   );
